@@ -28,8 +28,8 @@ Este proyecto es una plataforma digital para el Área Natural Protegida Eca do Q
 Para ejecutar el proyecto localmente:
 
 ```sh
-git clone <TU_URL_DEL_REPOSITORIO>
-cd <NOMBRE_DE_TU_PROYECTO>
+git clone <https://milandealba25.github.io/parque_eca_do_queiros>
+cd <parque_eca_do_queiros>
 npm install
 npm run dev
 ```
