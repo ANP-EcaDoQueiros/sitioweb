@@ -88,8 +88,19 @@ diseña el codigo con arquitectura escalable, preparada para expansion de histor
 
 
 - Mantenimiento -
-Integra una nueva sección llamada "Mantenimiento" adaptando el diseño a los estilos, colores y espaciados de mi página actual. La sección comenzará con una introducción de concientización comunitaria a través de un mensaje cálido que recuerde que el parque es un espacio público que nos pertenece a todos y que su cuidado y mejora es una tarea compartida. Después, incluirá un bloque visual de cuidado semanal compuesto por tres tarjetas que ejemplifiquen las tareas continuas del parque sin mencionar días específicos, detallando el riego y flora mediante sistemas manuales y automáticos, la poda y paisajismo para el control de árboles y césped por estética y seguridad, y la limpieza general enfocada en la gestión de residuos para mantener un espacio libre de contaminación. Finalmente, cerrará con un banner destacado de apoyo vecinal que aclare que el parque no cobra tarifas ni renta espacios, invitando a los vecinos a usar el Salón de Usos Múltiples para sus eventos a cambio de una donación voluntaria y destacando el beneficio mutuo de la comodidad por cercanía, el ahorro frente a un salón privado costoso y el apoyo directo al mantenimiento del parque local, concluyendo con un botón para solicitar informes.
- 
+La pagina debe comenzar con una seccion de introduccion de concientizacion comunitaria.
+El objetivo de la introduccion es recordar que el parque es un espacio público, nos pertenece a todos y su cuidado/mejora es una tarea compartida.
+La segunda seccion es un bloque visual del cuidado semanal compuesto por tarjetas que ejemplifiquen las tareas continuas del parque.
+La cantidad de tarjetas pueden variar (el administrador puede agregar, remover y editar).
+Por ahora las tarjetas seran las siguientes:
+* riego manual de flora
+* poda y paisajismo en cesped y arboles
+* limpieza general de residuos
+La tercera seccion debe invitar al lector a querer colaborar o aportar (monetario o servicio social).
+Esta seccion debe incluir un recordatorio sobre los servicios del parque explicando que ayudan a mantener el parque en buen estado.
+Destacar el salon de usos multiples, donde se invita a utilizarlo con una donación voluntaria, ahorrando frente a un salon privado y apoyando directamente al mantenimiento.
+Finalmente, destacar que los informes se pueden pedir a traves de cualquier medio de contacto (en el pie de pagina).
+
 
 - perfil de admin -
 
