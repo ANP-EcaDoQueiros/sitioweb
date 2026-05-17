@@ -1,7 +1,7 @@
 analiza cada archivo de mi espacio de trabajo para entender el proyecto (sitio web area natural protegida eca do queiros).
 a continuacion te proporcionare una lista de todos los cambios a implementar.
 necesito que planifiques cada paso a seguir para conseguir los objetivos.
-el plan de pasos a seguir debe ser en formato txt que deseo guardar en el archivo con ruta: "actualizaciones\plan.txt".
+el plan de pasos a seguir debe ser en formato txt que deseo guardar en un nuevo archivo con ruta: "actualizaciones\plan.txt".
 Los cambios a implementar son descritos en el siguiente párrafo:
 
 actualmente existen las secciones ubicacion, instagram, conocenos, vivero, cafeteria, actividades e historia
@@ -55,18 +55,40 @@ los servicios actuales son los siguientes:
 * Ecobloque
 * Lombricomposta
 * Salon de usos multiples
-* Vivero
+* Vivero (usar la pagina actual, no modificar nada)
 * Cafeteria
 cada servicio mostrará un titulo, imagen y breve descripcion.
+al pulsar en cualquier servicio se redirecciona a una pagina especifica de cada uno.
+en el caso de cafeteria, implementar la misma logica de vivero, pero que puede ser comida o bebida.
+en el caso de vivero, usar la misma pagina sin modificaciones.
+vivero ya no se accede desde navbar, ahora desde servicios y haciendo click en vivero.
 
 - Historia/Testimonios -
-Rediseñar la sección “Historia” del sitio del parque Eca do Queiros en React + Tailwind como una experiencia editorial narrativa moderna enfocada en storytelling, comunidad y conexión emocional; mover todo el contenido a `src/content/historyContent.js`, exportando un arreglo de objetos donde cada sección contenga `id`, `title`, `text`, `image`, `imageAlt`, `testimonial`, `author` y `layout`; mantener las imágenes existentes desde `src/assets/history_pictures`; crear componentes reutilizables específicos para esta sección dentro de `src/components/history`, incluyendo `HistorySection.jsx` y `TestimonialCard.jsx`; el componente principal `Historia.jsx` debe encargarse únicamente del layout general y renderizar dinámicamente las secciones usando `.map()`; diseñar la página con estética editorial premium inspirada en revistas/documentales naturales, utilizando más espacio negativo, jerarquía tipográfica elegante con `'Cormorant Garamond'`, imágenes inmersivas y ritmo visual orgánico; integrar testimonios directamente entre bloques narrativos como pausas emocionales relacionadas con cada parte de la historia; limitar el ancho del texto para mejorar legibilidad, alternar layouts izquierda/derecha de forma natural y asegurar una experiencia responsive excelente en móvil; diseñar testimonios minimalistas con quote corta, tipografía refinada y fondo sutil; implementar animaciones suaves tipo fade-up manteniendo rendimiento y simplicidad; mantener separación clara entre contenido y presentación, componentes desacoplados, clean code y arquitectura escalable preparada para futuras expansiones como nuevas secciones, timeline, carruseles o integración futura con CMS, sin modificar otras partes del proyecto fuera de esta sección.
-
-
+La pagina Historia y Testimonios debe implementarse como una experiencia editorial narrativa moderna.
+Debe estar enfocada en storytelling, comunidad y conexión emocional.
+El texto que quiero insertar en historia se encuentra en el relative path: "actualizaciones\historia.txt".
+Los testimonios que deben ser insertados se encuentran en el relative path: "actualizaciones\testimonios.txt".
+Los textos de historia.txt y testimonios.txt no deben ser modificado, ya que es serán escritos y recolectados por mí.
+Sus contenidos pueden ser modificados en un futuro, asi que su integración a la pagina debe ser escalable.
+Para cumplir con la escalabilidad, la pagina "src\pages\Historia.tsx" simplemente debe mapear cada parrafo.
+La manera de hacer esto es en "src/content/historyContent.js" usar un arreglo de objetos.
+Cada objeto sera un parrafo de historia, junto a una imagen y debajo de ambos un testimonio con el nombre del autor.
+Por lo tanto, propongo que en historyContent.js cada objeto en el arreglo tenga los siguientes atributos:
+* id
+* titulo
+* historia
+* imagen
+* imageAlt
+* testimonio
+* autor y rol
+crear componentes reutilizables específicos para esta sección dentro de `src/components/history`, incluyendo `HistorySection.jsx` y `TestimonialCard.jsx`.
+el componente principal `Historia.jsx` debe encargarse únicamente del layout general y renderizar dinámicamente las secciones usando `.map()`.
+limitar el ancho del texto para mejorar legibilidad, alternar layouts izquierda/derecha de forma natural y asegurar una experiencia responsive excelente en móvil y computadora.
+diseña el codigo con arquitectura escalable, preparada para expansion de historia o testimonios.
 
 
 - Mantenimiento -
-
+Integra una nueva sección llamada "Mantenimiento" adaptando el diseño a los estilos, colores y espaciados de mi página actual. La sección comenzará con una introducción de concientización comunitaria a través de un mensaje cálido que recuerde que el parque es un espacio público que nos pertenece a todos y que su cuidado y mejora es una tarea compartida. Después, incluirá un bloque visual de cuidado semanal compuesto por tres tarjetas que ejemplifiquen las tareas continuas del parque sin mencionar días específicos, detallando el riego y flora mediante sistemas manuales y automáticos, la poda y paisajismo para el control de árboles y césped por estética y seguridad, y la limpieza general enfocada en la gestión de residuos para mantener un espacio libre de contaminación. Finalmente, cerrará con un banner destacado de apoyo vecinal que aclare que el parque no cobra tarifas ni renta espacios, invitando a los vecinos a usar el Salón de Usos Múltiples para sus eventos a cambio de una donación voluntaria y destacando el beneficio mutuo de la comodidad por cercanía, el ahorro frente a un salón privado costoso y el apoyo directo al mantenimiento del parque local, concluyendo con un botón para solicitar informes.
  
 
 - perfil de admin -
