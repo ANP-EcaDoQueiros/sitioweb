@@ -1,0 +1,59 @@
+analiza cada archivo de mi espacio de trabajo para entender el proyecto (sitio web area natural protegida eca do queiros).
+a continuacion te proporcionare una lista de todos los cambios a implementar.
+necesito que planifiques cada paso a seguir para conseguir los objetivos.
+el plan de pasos a seguir debe ser en formato txt que deseo guardar en el archivo con ruta: "actualizaciones\plan.txt".
+Los cambios a implementar son descritos en el siguiente párrafo:
+
+actualmente existen las secciones ubicacion, instagram, conocenos, vivero, cafeteria, actividades e historia
+(más el botón admin/cerrar sesión). las secciones ahora deben ser las siguientes en orden:
+* Conócenos/Contáctanos
+* Anuncios/Novedades
+* Eventos/Actividades
+* Servicios
+* Historia/Testimonios
+* Mantenimiento
+
+- pie de pagina -
+todas las paginas del sitio web deben incluir el pie de pagina.
+el pie de pagina por ahora debe contener solo la seccion contacto.
+los medios de contacto son: instagram, facebook, whatsapp, correo.
+cada forma de contacto debe contener su icono.
+los links/contactos son los siguientes:
+* instagram: https://www.instagram.com/eca_do_queiros/
+* facebook: https://www.facebook.com/EcaDoQueiros.Parque/
+* whatsapp: +52 1 33 2360 9703 y 33 3673 1570
+* correo: colonos.jardinesuniversidad@gmail.com
+en el caso de whatsapp hay dos numeros, incluye dos filas (una por telefono).
+en el caso de correo no es un link, si se puede adaptar a "send email to" hazlo, de lo contrario mantenlo como contacto.
+
+- Conócenos/Contáctanos -
+la pagina Conócenos/Contáctanos debe seguir siendo la landing page por default.
+lo unico a remover de la pagina conocenos es la sección de novedades.
+debe mantener la seccion de nuestros servicios.
+debajo de la seccion servicios debe aparecer el pie de pagina con la seccion de contacto (descrita anteriormente).
+en la primera sección, entre subtitulo y botones añade "Ubicación" y su icono (actualmente se encuentra en navbar).
+el link de ubicacion es el siguiente: https://maps.app.goo.gl/nnGeqrLx9f8CwiS48
+
+- Anuncios/Novedades -
+esta seccion debe implementarse con un formato similar al del archivo actualizaciones\notificaciones.png
+se mostrará una cantidad default de 5 anuncios en la pagina.
+debe implementarse un boton de mostrar todos los anuncios.
+cada vez que se agregue un anuncio se actualizarán los 5 anuncios a mostrar.
+
+- Eventos/Actividades -
+esta pagina es la actualizacion de la actual "actividades".
+la pagina original "actividades" se muestra con un screenshot en actualizaciones\actividades.png
+mantener el mismo formato, pero con nuevas actividades.
+actividades a incluir:
+* Cursos de flores de bach
+* Integración con el DIF
+* Activación para adultos mayores
+
+- Servicios -
+- Historia/Testimonios -
+- Mantenimiento -
+
+ 
+
+- perfil de admin -
+
