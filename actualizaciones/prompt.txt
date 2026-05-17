@@ -57,8 +57,14 @@ los servicios actuales son los siguientes:
 * Salon de usos multiples
 * Vivero
 * Cafeteria
+cada servicio mostrará un titulo, imagen y breve descripcion.
 
 - Historia/Testimonios -
+Rediseñar la sección “Historia” del sitio del parque Eca do Queiros en React + Tailwind como una experiencia editorial narrativa moderna enfocada en storytelling, comunidad y conexión emocional; mover todo el contenido a `src/content/historyContent.js`, exportando un arreglo de objetos donde cada sección contenga `id`, `title`, `text`, `image`, `imageAlt`, `testimonial`, `author` y `layout`; mantener las imágenes existentes desde `src/assets/history_pictures`; crear componentes reutilizables específicos para esta sección dentro de `src/components/history`, incluyendo `HistorySection.jsx` y `TestimonialCard.jsx`; el componente principal `Historia.jsx` debe encargarse únicamente del layout general y renderizar dinámicamente las secciones usando `.map()`; diseñar la página con estética editorial premium inspirada en revistas/documentales naturales, utilizando más espacio negativo, jerarquía tipográfica elegante con `'Cormorant Garamond'`, imágenes inmersivas y ritmo visual orgánico; integrar testimonios directamente entre bloques narrativos como pausas emocionales relacionadas con cada parte de la historia; limitar el ancho del texto para mejorar legibilidad, alternar layouts izquierda/derecha de forma natural y asegurar una experiencia responsive excelente en móvil; diseñar testimonios minimalistas con quote corta, tipografía refinada y fondo sutil; implementar animaciones suaves tipo fade-up manteniendo rendimiento y simplicidad; mantener separación clara entre contenido y presentación, componentes desacoplados, clean code y arquitectura escalable preparada para futuras expansiones como nuevas secciones, timeline, carruseles o integración futura con CMS, sin modificar otras partes del proyecto fuera de esta sección.
+
+
+
+
 - Mantenimiento -
 
  
