@@ -1,8 +1,8 @@
 analiza cada archivo de mi espacio de trabajo para entender el proyecto (sitio web area natural protegida eca do queiros).
 a continuacion te proporcionare una lista de todos los cambios a implementar.
 necesito que planifiques cada paso a seguir para conseguir los objetivos.
-el plan de pasos a seguir debe ser en formato txt que deseo guardar en un nuevo archivo con ruta: "actualizaciones\plan.txt".
-Los cambios a implementar son descritos en el siguiente párrafo:
+no quiero que unicamente generes el codigo, quiero que primero generes cada paso a seguir en un nuevo archivo con ruta: "actualizaciones\plan.txt".
+despues de escribir todo lo que se necesita, implementa los cambios en base a mi descripcion:
 
 actualmente existen las secciones ubicacion, instagram, conocenos, vivero, cafeteria, actividades e historia
 (más el botón admin/cerrar sesión). las secciones ahora deben ser las siguientes en orden:
@@ -103,4 +103,5 @@ Finalmente, destacar que los informes se pueden pedir a traves de cualquier medi
 
 
 - perfil de admin -
+
 
