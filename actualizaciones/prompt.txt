@@ -50,6 +50,14 @@ actividades a incluir:
 * Activación para adultos mayores
 
 - Servicios -
+esta pagina debe contener una interfaz similar a "Actividades" para mostrar cada servicio.
+los servicios actuales son los siguientes:
+* Ecobloque
+* Lombricomposta
+* Salon de usos multiples
+* Vivero
+* Cafeteria
+
 - Historia/Testimonios -
 - Mantenimiento -
 
