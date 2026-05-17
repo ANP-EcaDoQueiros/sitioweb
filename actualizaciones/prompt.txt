@@ -103,5 +103,8 @@ Finalmente, destacar que los informes se pueden pedir a traves de cualquier medi
 
 
 - perfil de admin -
+el perfil de admin permite funcionalidades que el usuario regular no tiene acceso.
+a continuacion una descripcion de las funcionalidades en cada pagina.
+
 
 
