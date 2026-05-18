@@ -6,7 +6,7 @@ despues de escribir todo lo que se necesita, implementa los cambios en base a mi
 
 actualmente existen las secciones ubicacion, instagram, conocenos, vivero, cafeteria, actividades e historia
 (más el botón admin/cerrar sesión). las secciones ahora deben ser las siguientes en orden:
-* Conócenos/Contáctanos
+* Conócenos
 * Anuncios/Novedades
 * Eventos/Actividades
 * Servicios
@@ -26,8 +26,8 @@ los links/contactos son los siguientes:
 en el caso de whatsapp hay dos numeros, incluye dos filas (una por telefono).
 en el caso de correo no es un link, si se puede adaptar a "send email to" hazlo, de lo contrario mantenlo como contacto.
 
-- Conócenos/Contáctanos -
-la pagina Conócenos/Contáctanos debe seguir siendo la landing page por default.
+- Conócenos -
+la pagina Conócenos debe seguir siendo la landing page por default.
 lo unico a remover de la pagina conocenos es la sección de novedades.
 debe mantener la seccion de nuestros servicios.
 debajo de la seccion servicios debe aparecer el pie de pagina con la seccion de contacto (descrita anteriormente).
@@ -105,6 +105,40 @@ Finalmente, destacar que los informes se pueden pedir a traves de cualquier medi
 - perfil de admin -
 el perfil de admin permite funcionalidades que el usuario regular no tiene acceso.
 a continuacion una descripcion de las funcionalidades en cada pagina.
+Conócenos:
+aqui el admin no tiene funcion.
+
+Anuncios/Novedades:
+el admin puede publicar, eliminar y modificar anuncios.
+los anuncios contienen imagen, fecha, titulo y descripcion.
+todos los apartados (imagen, fecha, titulo y descripcion) son opcionales.
+
+Eventos/Actividades:
+misma logica que anuncios/novedades para el admin.
+unica diferencia es la interfaz, donde anuncios son filas (como noticias) y eventos/actividades son tarjetas (como servicios).
+
+Servicios:
+cada una de las paginas de servicio son diferentes, pero similares en logica como se explica a continuacion.
+Ecobloque: modificar la descripcion.
+Lombricomposta: modificar descripcion, imagen y precio.
+Salon de usos multiples: modificar imagen y descripcion.
+Vivero: crear, eliminar y modificar productos.
+Cafeteria: crear, eliminar y modificar productos, el admin tambien puede crear, borrar y editar categorias y subcategorias.
+
+
+Historia/Testimonios:
+misma logica que anuncios/novedades y eventos/actividades.
+el admin puede modificar cada seccion, incluyendo la historia, imagen y testimonio.
+
+Mantenimiento:
 
 
 
+
+
+
+Vivero: agregar categoria "otro" (macetas, contenedores, etc)
+Cafeteria:
+    agregar categorias "bebidas" y "comida".
+    agregar subcategorias "frias" y "calientes".
+    agregar subcategorias "desayuno", "comida" y "cena".
