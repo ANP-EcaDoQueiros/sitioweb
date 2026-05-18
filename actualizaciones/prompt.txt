@@ -3,6 +3,8 @@ a continuacion te proporcionare una lista de todos los cambios a implementar.
 necesito que planifiques cada paso a seguir para conseguir los objetivos.
 no quiero que unicamente generes el codigo, quiero que primero generes cada paso a seguir en un nuevo archivo con ruta: "actualizaciones\plan.txt".
 tambien debes indicarme al final todo lo que se requiera hacer de forma manual paso a paso de forma detallada.
+toma en cuenta que no todas las imagenes ni texto los tengo disponibles ahora, asi que crea un archivo de texto que detalle los pendientes con ruta: "actualizaciones\pendiente.txt".
+despues te ire proporcionando todo especificando donde va cada cosa.
 despues de escribir todo lo que se necesita en plan.txt, implementa los cambios en base a mi descripcion:
 
 actualmente en la barra de navegacion existen las secciones ubicacion, instagram, conocenos, vivero, cafeteria, actividades e historia
