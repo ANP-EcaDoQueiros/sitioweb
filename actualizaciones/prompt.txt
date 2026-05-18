@@ -1,10 +1,11 @@
-analiza cada archivo de mi espacio de trabajo para entender el proyecto (sitio web area natural protegida eca do queiros).
+analiza cada archivo de mi espacio de trabajo para entender el proyecto (sitio web para area natural protegida eca do queiros).
 a continuacion te proporcionare una lista de todos los cambios a implementar.
 necesito que planifiques cada paso a seguir para conseguir los objetivos.
 no quiero que unicamente generes el codigo, quiero que primero generes cada paso a seguir en un nuevo archivo con ruta: "actualizaciones\plan.txt".
-despues de escribir todo lo que se necesita, implementa los cambios en base a mi descripcion:
+tambien debes indicarme al final todo lo que se requiera hacer de forma manual paso a paso de forma detallada.
+despues de escribir todo lo que se necesita en plan.txt, implementa los cambios en base a mi descripcion:
 
-actualmente existen las secciones ubicacion, instagram, conocenos, vivero, cafeteria, actividades e historia
+actualmente en la barra de navegacion existen las secciones ubicacion, instagram, conocenos, vivero, cafeteria, actividades e historia
 (más el botón admin/cerrar sesión). las secciones ahora deben ser las siguientes en orden:
 * Conócenos
 * Anuncios/Novedades
@@ -50,15 +51,23 @@ actividades a incluir:
 * Activación para adultos mayores
 
 - Servicios -
-esta pagina debe contener una interfaz similar a "Actividades" para mostrar cada servicio.
+esta pagina debe contener una interfaz similar a "Actividades" para mostrar cada servicio utilizando "tarjetas".
+cada servicio se mostrará en una tarjeta con un titulo, imagen y breve descripcion.
 los servicios actuales son los siguientes:
 * Ecobloque
 * Lombricomposta
 * Salon de usos multiples
-* Vivero (usar la pagina actual, no modificar nada)
+* Vivero
 * Cafeteria
-cada servicio mostrará un titulo, imagen y breve descripcion.
 al pulsar en cualquier servicio se redirecciona a una pagina especifica de cada uno.
+a continuacion una descripcion breve de cada pagina.
+Ecobloque: mostrará imagenes y descripción, que incluira dias y horarios asi como materiales aceptados.
+Lombricomposta: mostrara un par de imagenes y descripcion. finalmente invita a pedir informes usando los medios de contacto.
+Salon de usos multiples: mostrara un par de imagenes, descripcion, medidas y horarios. menciona que incluye baños. invita a aportar una donacion no obligatoria y pedir informes.
+Vivero: ya existe una pagina base. refactoriza para implementar un diseño moderno, responsivo, colores coherentes con el resto del sitio web, tipografia clara e interacciones que guien y beneficien al usuario. permite las categorias plantas, arboles y otro.
+Cafeteria: misma logica que vivero. agrega las categorias bebidas y comida. existiran subcategorias que el admin puede editar.
+
+
 en el caso de cafeteria, implementar la misma logica de vivero, pero que puede ser comida o bebida.
 en el caso de vivero, usar la misma pagina sin modificaciones.
 vivero ya no se accede desde navbar, ahora desde servicios y haciendo click en vivero.
@@ -85,6 +94,7 @@ crear componentes reutilizables específicos para esta sección dentro de `src/c
 el componente principal `Historia.jsx` debe encargarse únicamente del layout general y renderizar dinámicamente las secciones usando `.map()`.
 limitar el ancho del texto para mejorar legibilidad, alternar layouts izquierda/derecha de forma natural y asegurar una experiencia responsive excelente en móvil y computadora.
 diseña el codigo con arquitectura escalable, preparada para expansion de historia o testimonios.
+si consideras más optimo y sin mucha complicacion implementar una base de datos hazmelo saber.
 
 
 - Mantenimiento -
@@ -131,14 +141,4 @@ misma logica que anuncios/novedades y eventos/actividades.
 el admin puede modificar cada seccion, incluyendo la historia, imagen y testimonio.
 
 Mantenimiento:
-
-
-
-
-
-
-Vivero: agregar categoria "otro" (macetas, contenedores, etc)
-Cafeteria:
-    agregar categorias "bebidas" y "comida".
-    agregar subcategorias "frias" y "calientes".
-    agregar subcategorias "desayuno", "comida" y "cena".
+el admin puede modificar la descripcion e imagen.
