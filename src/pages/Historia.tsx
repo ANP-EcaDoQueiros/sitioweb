@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import HistorySection from "@/components/history/HistorySection.jsx";
 import { historySections } from "@/content/historyContent.js";
 import { useAdmin } from "@/contexts/AdminContext";
@@ -7,6 +7,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { supabase, uploadImageIfNeeded } from "@/lib/supabase";
+import { useToast } from "@/hooks/use-toast";
+import ImageSourceField from "@/components/ImageSourceField";
 
 interface HistorySectionContent {
   id: string;
@@ -21,12 +24,66 @@ interface HistorySectionContent {
 
 const Historia = () => {
   const { isAdmin } = useAdmin();
+  const { toast } = useToast();
   const [sections, setSections] = useState<HistorySectionContent[]>(historySections);
   const [editing, setEditing] = useState<HistorySectionContent | null>(null);
 
-  const saveSection = (section: HistorySectionContent) => {
-    setSections((prev) => prev.map((item) => (item.id === section.id ? section : item)));
-    setEditing(null);
+  useEffect(() => {
+    const loadSections = async () => {
+      if (!supabase) return;
+
+      const { data, error } = await supabase
+        .from("history_sections")
+        .select("id,title,story,image_url,image_alt,testimonial,author,role")
+        .order("sort_order");
+
+      if (!error && data?.length) {
+        setSections(data.map((item) => ({
+          id: item.id,
+          titulo: item.title,
+          historia: item.story,
+          imagen: item.image_url,
+          imageAlt: item.image_alt,
+          testimonio: item.testimonial,
+          autor: item.author,
+          rol: item.role,
+        })));
+      }
+    };
+
+    void loadSections();
+  }, []);
+
+  const saveSection = async (section: HistorySectionContent) => {
+    try {
+      const imageUrl = await uploadImageIfNeeded(section.imagen, "history");
+      const saved = { ...section, imagen: imageUrl };
+
+      if (supabase) {
+        const { error } = await supabase.from("history_sections").upsert({
+          id: saved.id,
+          title: saved.titulo,
+          story: saved.historia,
+          image_url: saved.imagen,
+          image_alt: saved.imageAlt,
+          testimonial: saved.testimonio,
+          author: saved.autor,
+          role: saved.rol,
+          updated_at: new Date().toISOString(),
+        });
+        if (error) throw error;
+      }
+
+      setSections((prev) => prev.map((item) => (item.id === saved.id ? saved : item)));
+      setEditing(null);
+      toast({ title: "Historia guardada", description: "El cambio quedó persistido." });
+    } catch (error) {
+      toast({
+        title: "No se pudo guardar",
+        description: error instanceof Error ? error.message : "Revisa Supabase.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -97,10 +154,7 @@ const HistoryEditDialog = ({ section, onClose, onSave }: HistoryEditDialogProps)
             <Label>Historia</Label>
             <Textarea value={draft.historia} onChange={(e) => setDraft({ ...draft, historia: e.target.value })} rows={5} />
           </div>
-          <div className="space-y-2">
-            <Label>Imagen URL o ruta importada</Label>
-            <Input value={draft.imagen} onChange={(e) => setDraft({ ...draft, imagen: e.target.value })} />
-          </div>
+          <ImageSourceField id={`history-image-${draft.id}`} value={draft.imagen} onChange={(imagen) => setDraft({ ...draft, imagen })} />
           <div className="space-y-2">
             <Label>Alt de imagen</Label>
             <Input value={draft.imageAlt} onChange={(e) => setDraft({ ...draft, imageAlt: e.target.value })} />

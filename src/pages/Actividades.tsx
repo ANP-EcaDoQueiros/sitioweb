@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAdmin } from "@/contexts/AdminContext";
+import ImageSourceField from "@/components/ImageSourceField";
+import { supabase, uploadImageIfNeeded } from "@/lib/supabase";
+import { useToast } from "@/hooks/use-toast";
 
 interface Activity {
   id: string;
@@ -44,20 +47,77 @@ const emptyActivity: Activity = { id: "", title: "", description: "", frequency:
 
 const Actividades = () => {
   const { isAdmin } = useAdmin();
+  const { toast } = useToast();
   const [activities, setActivities] = useState(initialActivities);
   const [editing, setEditing] = useState<Activity | null>(null);
 
-  const saveActivity = (activity: Activity) => {
+  useEffect(() => {
+    const loadActivities = async () => {
+      if (!supabase) return;
+
+      const { data, error } = await supabase
+        .from("activities")
+        .select("id,title,description,frequency,image_url,created_at")
+        .order("created_at", { ascending: false });
+
+      if (!error && data?.length) {
+        setActivities(data.map((item) => ({
+          id: item.id,
+          title: item.title,
+          description: item.description,
+          frequency: item.frequency,
+          img: item.image_url,
+        })));
+      }
+    };
+
+    void loadActivities();
+  }, []);
+
+  const saveActivity = async (activity: Activity) => {
     const clean = { ...activity, id: activity.id || Date.now().toString() };
-    setActivities((prev) =>
-      prev.some((item) => item.id === clean.id)
-        ? prev.map((item) => (item.id === clean.id ? clean : item))
-        : [clean, ...prev],
-    );
-    setEditing(null);
+    try {
+      const imageUrl = await uploadImageIfNeeded(clean.img || "", "activities");
+      const saved = { ...clean, img: imageUrl };
+
+      if (supabase) {
+        const { error } = await supabase.from("activities").upsert({
+          id: saved.id,
+          title: saved.title,
+          description: saved.description,
+          frequency: saved.frequency,
+          image_url: saved.img,
+          updated_at: new Date().toISOString(),
+        });
+        if (error) throw error;
+      }
+
+      setActivities((prev) =>
+        prev.some((item) => item.id === saved.id)
+          ? prev.map((item) => (item.id === saved.id ? saved : item))
+          : [saved, ...prev],
+      );
+      setEditing(null);
+      toast({ title: "Actividad guardada", description: "El cambio quedó persistido." });
+    } catch (error) {
+      toast({
+        title: "No se pudo guardar",
+        description: error instanceof Error ? error.message : "Revisa Supabase.",
+        variant: "destructive",
+      });
+    }
   };
 
-  const deleteActivity = (id: string) => setActivities((prev) => prev.filter((item) => item.id !== id));
+  const deleteActivity = async (id: string) => {
+    if (supabase) {
+      const { error } = await supabase.from("activities").delete().eq("id", id);
+      if (error) {
+        toast({ title: "No se pudo eliminar", description: error.message, variant: "destructive" });
+        return;
+      }
+    }
+    setActivities((prev) => prev.filter((item) => item.id !== id));
+  };
 
   return (
     <main className="min-h-screen bg-[#f0f7f2]">
@@ -165,10 +225,7 @@ const ActivityDialog = ({ activity, trigger, open, onOpenChange, onSave }: Activ
             <Label>Fecha/Frecuencia</Label>
             <Input value={draft.frequency || ""} onChange={(e) => setDraft({ ...draft, frequency: e.target.value })} />
           </div>
-          <div className="space-y-2">
-            <Label>Imagen URL</Label>
-            <Input value={draft.img || ""} onChange={(e) => setDraft({ ...draft, img: e.target.value })} />
-          </div>
+          <ImageSourceField id={`activity-image-${draft.id || "new"}`} value={draft.img || ""} onChange={(img) => setDraft({ ...draft, img })} />
           <div className="space-y-2">
             <Label>Descripción</Label>
             <Textarea value={draft.description || ""} onChange={(e) => setDraft({ ...draft, description: e.target.value })} rows={4} />

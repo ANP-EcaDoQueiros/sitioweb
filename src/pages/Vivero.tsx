@@ -1,21 +1,94 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import AddProductDialog from "@/components/AddProductDialog";
 import ProductCard from "@/components/ProductCard";
 import { categories, initialProducts, type Product } from "@/data/products";
 import { useAdmin } from "@/contexts/AdminContext";
+import { supabase, uploadImageIfNeeded } from "@/lib/supabase";
+import { useToast } from "@/hooks/use-toast";
 
 const Vivero = () => {
   const { isAdmin } = useAdmin();
+  const { toast } = useToast();
   const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [categoryOptions, setCategoryOptions] = useState(categories);
   const [search, setSearch] = useState("");
 
   const filtered = products.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()));
 
-  const handleAdd = (product: Product) => setProducts((prev) => [...prev, product]);
-  const handleDelete = (id: string) => setProducts((prev) => prev.filter((p) => p.id !== id));
-  const handleUpdate = (updated: Product) => setProducts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+  useEffect(() => {
+    const loadProducts = async () => {
+      if (!supabase) return;
+
+      const [{ data: categoryData }, { data: productData }] = await Promise.all([
+        supabase.from("product_categories").select("name").eq("area", "vivero").order("sort_order"),
+        supabase.from("products").select("id,name,price,stock,category,image_url").eq("area", "vivero").order("created_at"),
+      ]);
+
+      if (categoryData?.length) setCategoryOptions(categoryData.map((item) => item.name));
+      if (productData?.length) {
+        setProducts(productData.map((item) => ({
+          id: item.id,
+          name: item.name,
+          price: Number(item.price),
+          stock: item.stock,
+          category: item.category,
+          image: item.image_url || "/placeholder.svg",
+        })));
+      }
+    };
+
+    void loadProducts();
+  }, []);
+
+  const saveProduct = async (product: Product) => {
+    const clean = { ...product, id: product.id || Date.now().toString() };
+    try {
+      const imageUrl = await uploadImageIfNeeded(clean.image, "products/vivero");
+      const saved = { ...clean, image: imageUrl };
+
+      if (supabase) {
+        const { error } = await supabase.from("products").upsert({
+          id: saved.id,
+          area: "vivero",
+          name: saved.name,
+          price: saved.price,
+          stock: saved.stock,
+          category: saved.category,
+          image_url: saved.image,
+          updated_at: new Date().toISOString(),
+        });
+        if (error) throw error;
+      }
+
+      setProducts((prev) => (
+        prev.some((p) => p.id === saved.id)
+          ? prev.map((p) => (p.id === saved.id ? saved : p))
+          : [...prev, saved]
+      ));
+      toast({ title: "Producto guardado", description: "El cambio quedó persistido." });
+    } catch (error) {
+      toast({
+        title: "No se pudo guardar",
+        description: error instanceof Error ? error.message : "Revisa Supabase.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleAdd = (product: Product) => void saveProduct(product);
+  const handleUpdate = (updated: Product) => void saveProduct(updated);
+  const handleDelete = async (id: string) => {
+    if (supabase) {
+      const { error } = await supabase.from("products").delete().eq("id", id);
+      if (error) {
+        toast({ title: "No se pudo eliminar", description: error.message, variant: "destructive" });
+        return;
+      }
+    }
+    setProducts((prev) => prev.filter((p) => p.id !== id));
+  };
 
   return (
     <main className="min-h-screen bg-[#f0f7f2]">
@@ -24,7 +97,7 @@ const Vivero = () => {
           Vivero Parque Eca do Queiros
         </h1>
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div>{isAdmin && <AddProductDialog onAdd={handleAdd} categoryOptions={categories} />}</div>
+          <div>{isAdmin && <AddProductDialog onAdd={handleAdd} categoryOptions={categoryOptions} />}</div>
           <div className="relative w-full sm:w-72">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground" />
             <Input
@@ -38,7 +111,7 @@ const Vivero = () => {
       </header>
 
       <div className="container mx-auto px-4 py-6">
-        {categories.map((category) => {
+        {categoryOptions.map((category) => {
           const categoryProducts = filtered.filter((p) => p.category === category);
           if (categoryProducts.length === 0 && search) return null;
           return (
@@ -55,7 +128,7 @@ const Vivero = () => {
                       isAdmin={isAdmin}
                       onDelete={handleDelete}
                       onUpdate={handleUpdate}
-                      categoryOptions={categories}
+                      categoryOptions={categoryOptions}
                     />
                   ))}
                 </div>

@@ -1,34 +1,66 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabase";
 
 interface AdminContextType {
   isAdmin: boolean;
-  login: (user: string, password: string) => boolean;
-  logout: () => void;
+  session: Session | null;
+  loading: boolean;
+  login: (email: string, password: string) => Promise<boolean>;
+  logout: () => Promise<void>;
 }
 
-const AdminContext = createContext<AdminContextType>({ isAdmin: false, login: () => false, logout: () => {} });
+const AdminContext = createContext<AdminContextType>({
+  isAdmin: false,
+  session: null,
+  loading: true,
+  login: async () => false,
+  logout: async () => {},
+});
 
 export const useAdmin = () => useContext(AdminContext);
 
 export const AdminProvider = ({ children }: { children: ReactNode }) => {
-  const [isAdmin, setIsAdmin] = useState(() => localStorage.getItem("vivero_admin") === "true");
+  const [session, setSession] = useState<Session | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    localStorage.setItem("vivero_admin", isAdmin ? "true" : "false");
-  }, [isAdmin]);
-
-  const login = (user: string, password: string) => {
-    if (user === "admin" && password === "Vivero26") {
-      setIsAdmin(true);
-      return true;
+    if (!supabase) {
+      setLoading(false);
+      return;
     }
-    return false;
+
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setLoading(false);
+    });
+
+    const { data } = supabase.auth.onAuthStateChange((_event, currentSession) => {
+      setSession(currentSession);
+      setLoading(false);
+    });
+
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  const login = async (email: string, password: string) => {
+    if (!supabase) return false;
+
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return false;
+
+    setSession(data.session);
+    return Boolean(data.session);
   };
 
-  const logout = () => setIsAdmin(false);
+  const logout = async () => {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    setSession(null);
+  };
 
   return (
-    <AdminContext.Provider value={{ isAdmin, login, logout }}>
+    <AdminContext.Provider value={{ isAdmin: Boolean(session), session, loading, login, logout }}>
       {children}
     </AdminContext.Provider>
   );

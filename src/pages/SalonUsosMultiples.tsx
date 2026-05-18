@@ -1,42 +1,107 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pencil, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
 import { useAdmin } from "@/contexts/AdminContext";
 import { InfoBlock, ServiceShell } from "./Ecobloque";
+import ImageSourceField from "@/components/ImageSourceField";
+import { supabase, uploadImageIfNeeded } from "@/lib/supabase";
 
 const SalonUsosMultiples = () => {
   const { isAdmin } = useAdmin();
-  const [description, setDescription] = useState(
-    "El salón de usos múltiples es un espacio comunitario para reuniones, talleres y encuentros. Incluye baños y puede utilizarse con una donación voluntaria que apoya directamente el mantenimiento del parque.",
-  );
-  const [draft, setDraft] = useState(description);
+  const { toast } = useToast();
+  const [content, setContent] = useState({
+    description: "El salón de usos múltiples es un espacio comunitario para reuniones, talleres y encuentros. Incluye baños y puede utilizarse con una donación voluntaria que apoya directamente el mantenimiento del parque.",
+    measures: "Pendiente de confirmar por administración.",
+    hours: "Pendiente de confirmar por administración.",
+    image: "https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=1200&h=700&fit=crop",
+  });
+  const [draft, setDraft] = useState(content);
+
+  useEffect(() => {
+    const loadContent = async () => {
+      if (!supabase) return;
+
+      const { data, error } = await supabase
+        .from("service_pages")
+        .select("description,measures,hours,image_url")
+        .eq("slug", "salon")
+        .maybeSingle();
+
+      if (!error && data) {
+        setContent((prev) => ({
+          description: data.description || prev.description,
+          measures: data.measures || prev.measures,
+          hours: data.hours || prev.hours,
+          image: data.image_url || prev.image,
+        }));
+      }
+    };
+
+    void loadContent();
+  }, []);
+
+  const saveContent = async () => {
+    try {
+      const imageUrl = await uploadImageIfNeeded(draft.image, "services/salon");
+      const saved = { ...draft, image: imageUrl };
+
+      if (supabase) {
+        const { error } = await supabase.from("service_pages").upsert({
+          slug: "salon",
+          title: "Salón de usos múltiples",
+          description: saved.description,
+          measures: saved.measures,
+          hours: saved.hours,
+          image_url: saved.image,
+          updated_at: new Date().toISOString(),
+        });
+        if (error) throw error;
+      }
+
+      setContent(saved);
+      toast({ title: "Salón actualizado", description: "El cambio quedó persistido." });
+    } catch (error) {
+      toast({
+        title: "No se pudo guardar",
+        description: error instanceof Error ? error.message : "Revisa Supabase.",
+        variant: "destructive",
+      });
+    }
+  };
 
   return (
     <ServiceShell
       title="Salón de usos múltiples"
       eyebrow="Espacio comunitario"
-      image="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=1200&h=700&fit=crop"
+      image={content.image}
       icon={<Users className="h-6 w-6" />}
       adminAction={isAdmin && (
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="outline" className="gap-2" onClick={() => setDraft(description)}>
-              <Pencil className="h-4 w-4" /> Editar descripción
+            <Button variant="outline" className="gap-2" onClick={() => setDraft(content)}>
+              <Pencil className="h-4 w-4" /> Editar servicio
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader><DialogTitle>Editar Salón</DialogTitle></DialogHeader>
-            <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={7} />
-            <Button onClick={() => setDescription(draft)} className="bg-[#2d6a4f] hover:bg-[#24583f]">Guardar</Button>
+            <div className="space-y-4">
+              <ImageSourceField id="salon-image" value={draft.image} onChange={(image) => setDraft({ ...draft, image })} />
+              <Textarea value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} rows={7} placeholder="Descripción" />
+              <Textarea value={draft.measures} onChange={(e) => setDraft({ ...draft, measures: e.target.value })} rows={3} placeholder="Medidas" />
+              <Textarea value={draft.hours} onChange={(e) => setDraft({ ...draft, hours: e.target.value })} rows={3} placeholder="Horarios" />
+              <Button onClick={saveContent} className="w-full bg-[#2d6a4f] hover:bg-[#24583f]">Guardar</Button>
+            </div>
           </DialogContent>
         </Dialog>
       )}
     >
-      <p>{description}</p>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <InfoBlock title="Medidas y horarios" body="Pendiente de confirmar por administración." />
+      <p>{content.description}</p>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <InfoBlock title="Medidas" body={content.measures} />
+        <InfoBlock title="Horarios" body={content.hours} />
         <InfoBlock title="Informes" body="Solicita detalles a través de los medios de contacto del pie de página." />
       </div>
     </ServiceShell>

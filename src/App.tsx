@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AdminProvider } from "@/contexts/AdminContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import ScrollManager from "@/components/ScrollManager";
 import Conocenos from "./pages/Conocenos";
 import Vivero from "./pages/Vivero";
 import Cafeteria from "./pages/Cafeteria";
@@ -31,6 +32,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter basename={routerBasename}>
+          <ScrollManager />
           <Navbar />
           <Routes>
             <Route path="/" element={<Conocenos />} />

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { HandHeart, Pencil, Plus, Sprout, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -6,6 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAdmin } from "@/contexts/AdminContext";
+import ImageSourceField from "@/components/ImageSourceField";
+import { supabase, uploadImageIfNeeded } from "@/lib/supabase";
+import { useToast } from "@/hooks/use-toast";
 
 interface CareTask {
   id: string;
@@ -39,6 +42,7 @@ const emptyTask: CareTask = { id: "", title: "", description: "", image: "" };
 
 const Mantenimiento = () => {
   const { isAdmin } = useAdmin();
+  const { toast } = useToast();
   const [intro, setIntro] = useState(
     "El parque es un espacio público: nos pertenece a todos. Su cuidado y mejora no dependen de una sola persona, sino de una comunidad que entiende que cada visita, cada aportación y cada gesto de respeto ayuda a mantenerlo vivo.",
   );
@@ -46,14 +50,93 @@ const Mantenimiento = () => {
   const [editingIntro, setEditingIntro] = useState(false);
   const [editingTask, setEditingTask] = useState<CareTask | null>(null);
 
-  const saveTask = (task: CareTask) => {
+  useEffect(() => {
+    const loadMaintenance = async () => {
+      if (!supabase) return;
+
+      const [{ data: introData }, { data: taskData }] = await Promise.all([
+        supabase.from("site_sections").select("content").eq("key", "maintenance_intro").maybeSingle(),
+        supabase.from("maintenance_tasks").select("id,title,description,image_url,created_at").order("created_at", { ascending: true }),
+      ]);
+
+      if (introData?.content) setIntro(introData.content);
+      if (taskData?.length) {
+        setTasks(taskData.map((task) => ({
+          id: task.id,
+          title: task.title,
+          description: task.description,
+          image: task.image_url,
+        })));
+      }
+    };
+
+    void loadMaintenance();
+  }, []);
+
+  const saveIntro = async (value: string) => {
+    try {
+      if (supabase) {
+        const { error } = await supabase.from("site_sections").upsert({
+          key: "maintenance_intro",
+          content: value,
+          updated_at: new Date().toISOString(),
+        });
+        if (error) throw error;
+      }
+      setIntro(value);
+      setEditingIntro(false);
+      toast({ title: "Introducción guardada", description: "El cambio quedó persistido." });
+    } catch (error) {
+      toast({
+        title: "No se pudo guardar",
+        description: error instanceof Error ? error.message : "Revisa Supabase.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const saveTask = async (task: CareTask) => {
     const clean = { ...task, id: task.id || Date.now().toString() };
-    setTasks((prev) =>
-      prev.some((item) => item.id === clean.id)
-        ? prev.map((item) => (item.id === clean.id ? clean : item))
-        : [...prev, clean],
-    );
-    setEditingTask(null);
+    try {
+      const imageUrl = await uploadImageIfNeeded(clean.image, "maintenance");
+      const saved = { ...clean, image: imageUrl };
+
+      if (supabase) {
+        const { error } = await supabase.from("maintenance_tasks").upsert({
+          id: saved.id,
+          title: saved.title,
+          description: saved.description,
+          image_url: saved.image,
+          updated_at: new Date().toISOString(),
+        });
+        if (error) throw error;
+      }
+
+      setTasks((prev) =>
+        prev.some((item) => item.id === saved.id)
+          ? prev.map((item) => (item.id === saved.id ? saved : item))
+          : [...prev, saved],
+      );
+      setEditingTask(null);
+      toast({ title: "Tarea guardada", description: "El cambio quedó persistido." });
+    } catch (error) {
+      toast({
+        title: "No se pudo guardar",
+        description: error instanceof Error ? error.message : "Revisa Supabase.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const deleteTask = async (id: string) => {
+    if (supabase) {
+      const { error } = await supabase.from("maintenance_tasks").delete().eq("id", id);
+      if (error) {
+        toast({ title: "No se pudo eliminar", description: error.message, variant: "destructive" });
+        return;
+      }
+    }
+    setTasks((prev) => prev.filter((item) => item.id !== id));
   };
 
   return (
@@ -106,7 +189,7 @@ const Mantenimiento = () => {
                       <Button variant="outline" size="sm" className="gap-1" onClick={() => setEditingTask(task)}>
                         <Pencil className="h-3 w-3" /> Editar
                       </Button>
-                      <Button variant="destructive" size="sm" className="gap-1" onClick={() => setTasks((prev) => prev.filter((item) => item.id !== task.id))}>
+                      <Button variant="destructive" size="sm" className="gap-1" onClick={() => void deleteTask(task.id)}>
                         <Trash2 className="h-3 w-3" /> Eliminar
                       </Button>
                     </div>
@@ -132,7 +215,7 @@ const Mantenimiento = () => {
       </section>
 
       {editingIntro && (
-        <IntroDialog intro={intro} onClose={() => setEditingIntro(false)} onSave={(value) => { setIntro(value); setEditingIntro(false); }} />
+        <IntroDialog intro={intro} onClose={() => setEditingIntro(false)} onSave={saveIntro} />
       )}
 
       {editingTask && (
@@ -166,10 +249,7 @@ const TaskDialog = ({ task, onClose, onSave }) => {
             <Label>Título</Label>
             <Input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
           </div>
-          <div className="space-y-2">
-            <Label>Imagen URL</Label>
-            <Input value={draft.image} onChange={(e) => setDraft({ ...draft, image: e.target.value })} />
-          </div>
+          <ImageSourceField id={`maintenance-image-${draft.id || "new"}`} value={draft.image} onChange={(image) => setDraft({ ...draft, image })} />
           <div className="space-y-2">
             <Label>Descripción</Label>
             <Textarea value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} rows={4} />

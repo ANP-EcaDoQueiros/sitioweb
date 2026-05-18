@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Coffee, Plus, Search, Trash2 } from "lucide-react";
 import AddProductDialog from "@/components/AddProductDialog";
 import ProductCard from "@/components/ProductCard";
@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAdmin } from "@/contexts/AdminContext";
 import type { Product } from "@/data/products";
+import { supabase, uploadImageIfNeeded } from "@/lib/supabase";
+import { useToast } from "@/hooks/use-toast";
 
 const initialProducts: Product[] = [
   {
@@ -48,6 +50,7 @@ const initialProducts: Product[] = [
 
 const Cafeteria = () => {
   const { isAdmin } = useAdmin();
+  const { toast } = useToast();
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [categories, setCategories] = useState(["Bebidas", "Comida"]);
   const [subcategories, setSubcategories] = useState(["Café", "Jugos", "Postres", "Salado"]);
@@ -56,20 +59,109 @@ const Cafeteria = () => {
   const [search, setSearch] = useState("");
 
   const filtered = products.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()));
-  const handleAdd = (product: Product) => setProducts((prev) => [...prev, product]);
-  const handleDelete = (id: string) => setProducts((prev) => prev.filter((p) => p.id !== id));
-  const handleUpdate = (updated: Product) => setProducts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+  useEffect(() => {
+    const loadProducts = async () => {
+      if (!supabase) return;
+
+      const [{ data: categoryData }, { data: subcategoryData }, { data: productData }] = await Promise.all([
+        supabase.from("product_categories").select("name").eq("area", "cafeteria").order("sort_order"),
+        supabase.from("product_subcategories").select("name").eq("area", "cafeteria").order("sort_order"),
+        supabase.from("products").select("id,name,price,stock,category,subcategory,image_url").eq("area", "cafeteria").order("created_at"),
+      ]);
+
+      if (categoryData?.length) setCategories(categoryData.map((item) => item.name));
+      if (subcategoryData?.length) setSubcategories(subcategoryData.map((item) => item.name));
+      if (productData?.length) {
+        setProducts(productData.map((item) => ({
+          id: item.id,
+          name: item.name,
+          price: Number(item.price),
+          stock: item.stock,
+          category: item.category,
+          subcategory: item.subcategory,
+          image: item.image_url || "/placeholder.svg",
+        })));
+      }
+    };
+
+    void loadProducts();
+  }, []);
+
+  const saveProduct = async (product: Product) => {
+    const clean = { ...product, id: product.id || Date.now().toString() };
+    try {
+      const imageUrl = await uploadImageIfNeeded(clean.image, "products/cafeteria");
+      const saved = { ...clean, image: imageUrl };
+
+      if (supabase) {
+        const { error } = await supabase.from("products").upsert({
+          id: saved.id,
+          area: "cafeteria",
+          name: saved.name,
+          price: saved.price,
+          stock: saved.stock,
+          category: saved.category,
+          subcategory: saved.subcategory,
+          image_url: saved.image,
+          updated_at: new Date().toISOString(),
+        });
+        if (error) throw error;
+      }
+
+      setProducts((prev) => (
+        prev.some((p) => p.id === saved.id)
+          ? prev.map((p) => (p.id === saved.id ? saved : p))
+          : [...prev, saved]
+      ));
+      toast({ title: "Producto guardado", description: "El cambio quedó persistido." });
+    } catch (error) {
+      toast({
+        title: "No se pudo guardar",
+        description: error instanceof Error ? error.message : "Revisa Supabase.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleAdd = (product: Product) => void saveProduct(product);
+  const handleUpdate = (updated: Product) => void saveProduct(updated);
+  const handleDelete = async (id: string) => {
+    if (supabase) {
+      const { error } = await supabase.from("products").delete().eq("id", id);
+      if (error) {
+        toast({ title: "No se pudo eliminar", description: error.message, variant: "destructive" });
+        return;
+      }
+    }
+    setProducts((prev) => prev.filter((p) => p.id !== id));
+  };
 
   const addCategory = () => {
     const value = newCategory.trim();
-    if (value && !categories.includes(value)) setCategories((prev) => [...prev, value]);
+    if (value && !categories.includes(value)) {
+      setCategories((prev) => [...prev, value]);
+      if (supabase) void supabase.from("product_categories").insert({ area: "cafeteria", name: value, sort_order: categories.length + 1 });
+    }
     setNewCategory("");
   };
 
   const addSubcategory = () => {
     const value = newSubcategory.trim();
-    if (value && !subcategories.includes(value)) setSubcategories((prev) => [...prev, value]);
+    if (value && !subcategories.includes(value)) {
+      setSubcategories((prev) => [...prev, value]);
+      if (supabase) void supabase.from("product_subcategories").insert({ area: "cafeteria", name: value, sort_order: subcategories.length + 1 });
+    }
     setNewSubcategory("");
+  };
+
+  const deleteCategory = async (item: string) => {
+    if (supabase) await supabase.from("product_categories").delete().eq("area", "cafeteria").eq("name", item);
+    setCategories((prev) => prev.filter((value) => value !== item));
+  };
+
+  const deleteSubcategory = async (item: string) => {
+    if (supabase) await supabase.from("product_subcategories").delete().eq("area", "cafeteria").eq("name", item);
+    setSubcategories((prev) => prev.filter((value) => value !== item));
   };
 
   return (
@@ -113,7 +205,7 @@ const Cafeteria = () => {
               value={newCategory}
               onChange={setNewCategory}
               onAdd={addCategory}
-              onDelete={(item) => setCategories((prev) => prev.filter((value) => value !== item))}
+              onDelete={(item) => void deleteCategory(item)}
             />
             <AdminListEditor
               title="Subcategorías"
@@ -121,7 +213,7 @@ const Cafeteria = () => {
               value={newSubcategory}
               onChange={setNewSubcategory}
               onAdd={addSubcategory}
-              onDelete={(item) => setSubcategories((prev) => prev.filter((value) => value !== item))}
+              onDelete={(item) => void deleteSubcategory(item)}
             />
           </div>
         )}

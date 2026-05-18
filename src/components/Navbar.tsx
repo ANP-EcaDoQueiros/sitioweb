@@ -18,7 +18,7 @@ const navLinks = [
 ];
 
 const Navbar = () => {
-  const { isAdmin, login, logout } = useAdmin();
+  const { isAdmin, login, logout, loading } = useAdmin();
   const { toast } = useToast();
   const location = useLocation();
   const [loginOpen, setLoginOpen] = useState(false);
@@ -26,9 +26,9 @@ const Navbar = () => {
   const [password, setPassword] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (login(user, password)) {
+    if (await login(user, password)) {
       setLoginOpen(false);
       setUser("");
       setPassword("");
@@ -64,7 +64,7 @@ const Navbar = () => {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={logout}
+                onClick={() => void logout()}
                 className="gap-1.5 text-white/90 hover:text-white hover:bg-white/10"
               >
                 <LogOut className="h-4 w-4" />
@@ -75,6 +75,7 @@ const Navbar = () => {
                 variant="ghost"
                 size="sm"
                 onClick={() => setLoginOpen(true)}
+                disabled={loading}
                 className="gap-1.5 text-white/90 hover:text-white hover:bg-white/10"
               >
                 <LogIn className="h-4 w-4" />
@@ -121,8 +122,8 @@ const Navbar = () => {
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4 pt-2">
             <div className="space-y-2">
-              <Label htmlFor="nav-user" className="text-black">Usuario</Label>
-              <Input id="nav-user" value={user} onChange={(e) => setUser(e.target.value)} placeholder="Usuario" className="bg-white text-black placeholder:text-black/50" />
+              <Label htmlFor="nav-user" className="text-black">Correo</Label>
+              <Input id="nav-user" type="email" value={user} onChange={(e) => setUser(e.target.value)} placeholder="correo@ejemplo.com" className="bg-white text-black placeholder:text-black/50" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="nav-password" className="text-black">Contraseña</Label>

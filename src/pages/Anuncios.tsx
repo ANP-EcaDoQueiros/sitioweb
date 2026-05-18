@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CalendarDays, ImagePlus, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -6,6 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAdmin } from "@/contexts/AdminContext";
+import ImageSourceField from "@/components/ImageSourceField";
+import { supabase, uploadImageIfNeeded } from "@/lib/supabase";
+import { useToast } from "@/hooks/use-toast";
 
 interface Announcement {
   id: string;
@@ -60,12 +63,36 @@ const emptyAnnouncement: Announcement = { id: "", title: "", description: "", da
 
 const Anuncios = () => {
   const { isAdmin } = useAdmin();
+  const { toast } = useToast();
   const [announcements, setAnnouncements] = useState(initialAnnouncements);
   const [showAll, setShowAll] = useState(false);
   const [editing, setEditing] = useState<Announcement | null>(null);
   const visibleAnnouncements = showAll ? announcements : announcements.slice(0, 5);
 
-  const saveAnnouncement = (item: Announcement) => {
+  useEffect(() => {
+    const loadAnnouncements = async () => {
+      if (!supabase) return;
+
+      const { data, error } = await supabase
+        .from("announcements")
+        .select("id,title,description,date,image_url,created_at")
+        .order("created_at", { ascending: false });
+
+      if (!error && data?.length) {
+        setAnnouncements(data.map((item) => ({
+          id: item.id,
+          title: item.title,
+          description: item.description,
+          date: item.date,
+          image: item.image_url,
+        })));
+      }
+    };
+
+    void loadAnnouncements();
+  }, []);
+
+  const saveAnnouncement = async (item: Announcement) => {
     const clean = {
       ...item,
       id: item.id || Date.now().toString(),
@@ -75,15 +102,46 @@ const Anuncios = () => {
       image: item.image?.trim(),
     };
 
-    setAnnouncements((prev) =>
-      prev.some((a) => a.id === clean.id)
-        ? prev.map((a) => (a.id === clean.id ? clean : a))
-        : [clean, ...prev],
-    );
-    setEditing(null);
+    try {
+      const imageUrl = await uploadImageIfNeeded(clean.image || "", "announcements");
+      const saved = { ...clean, image: imageUrl };
+
+      if (supabase) {
+        const { error } = await supabase.from("announcements").upsert({
+          id: saved.id,
+          title: saved.title,
+          description: saved.description,
+          date: saved.date,
+          image_url: saved.image,
+          updated_at: new Date().toISOString(),
+        });
+        if (error) throw error;
+      }
+
+      setAnnouncements((prev) =>
+        prev.some((a) => a.id === saved.id)
+          ? prev.map((a) => (a.id === saved.id ? saved : a))
+          : [saved, ...prev],
+      );
+      setEditing(null);
+      toast({ title: "Anuncio guardado", description: "El cambio quedó persistido." });
+    } catch (error) {
+      toast({
+        title: "No se pudo guardar",
+        description: error instanceof Error ? error.message : "Revisa Supabase.",
+        variant: "destructive",
+      });
+    }
   };
 
-  const deleteAnnouncement = (id: string) => {
+  const deleteAnnouncement = async (id: string) => {
+    if (supabase) {
+      const { error } = await supabase.from("announcements").delete().eq("id", id);
+      if (error) {
+        toast({ title: "No se pudo eliminar", description: error.message, variant: "destructive" });
+        return;
+      }
+    }
     setAnnouncements((prev) => prev.filter((a) => a.id !== id));
   };
 
@@ -202,10 +260,7 @@ const AnnouncementDialog = ({ announcement, trigger, open, onOpenChange, onSave 
             <Label>Fecha</Label>
             <Input value={draft.date || ""} onChange={(e) => setDraft({ ...draft, date: e.target.value })} />
           </div>
-          <div className="space-y-2">
-            <Label>Imagen URL</Label>
-            <Input value={draft.image || ""} onChange={(e) => setDraft({ ...draft, image: e.target.value })} />
-          </div>
+          <ImageSourceField id={`announcement-image-${draft.id || "new"}`} value={draft.image || ""} onChange={(image) => setDraft({ ...draft, image })} />
           <div className="space-y-2">
             <Label>Descripción</Label>
             <Textarea value={draft.description || ""} onChange={(e) => setDraft({ ...draft, description: e.target.value })} rows={4} />
