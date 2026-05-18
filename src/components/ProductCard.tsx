@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,14 +13,26 @@ interface ProductCardProps {
   isAdmin: boolean;
   onDelete?: (id: string) => void;
   onUpdate?: (product: Product) => void;
+  categoryOptions?: string[];
+  subcategoryOptions?: string[];
+  showSubcategory?: boolean;
 }
 
-const ProductCard = ({ product, isAdmin, onDelete, onUpdate }: ProductCardProps) => {
+const ProductCard = ({
+  product,
+  isAdmin,
+  onDelete,
+  onUpdate,
+  categoryOptions = categories,
+  subcategoryOptions = [],
+  showSubcategory = false,
+}: ProductCardProps) => {
   const [editOpen, setEditOpen] = useState(false);
   const [name, setName] = useState(product.name);
   const [price, setPrice] = useState(product.price.toString());
   const [stock, setStock] = useState(product.stock.toString());
   const [category, setCategory] = useState(product.category);
+  const [subcategory, setSubcategory] = useState(product.subcategory || subcategoryOptions[0] || "");
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragActive, setDragActive] = useState(false);
@@ -51,6 +63,7 @@ const ProductCard = ({ product, isAdmin, onDelete, onUpdate }: ProductCardProps)
       price: parseFloat(price),
       stock: parseInt(stock),
       category,
+      subcategory: showSubcategory ? subcategory : undefined,
       image: imagePreview || product.image,
     });
     setEditOpen(false);
@@ -66,7 +79,7 @@ const ProductCard = ({ product, isAdmin, onDelete, onUpdate }: ProductCardProps)
           <img
             src={product.image}
             alt={product.name}
-            className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 ${outOfStock ? 'opacity-50 grayscale' : ''}`}
+            className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 ${outOfStock ? "opacity-50 grayscale" : ""}`}
           />
           {outOfStock && (
             <div className="absolute inset-0 flex items-center justify-center bg-background/60">
@@ -78,19 +91,17 @@ const ProductCard = ({ product, isAdmin, onDelete, onUpdate }: ProductCardProps)
         </div>
         <div className="p-4 space-y-1">
           <h3 className="font-display text-2xl text-foreground">{product.name}</h3>
-          <p className="text-primary font-semibold text-xl">
-            ${product.price.toFixed(2)}
-          </p>
-          <p className="text-muted-foreground text-lg">
-            Disponibles: {product.stock} unidades
-          </p>
+          <p className="text-primary font-semibold text-xl">${product.price.toFixed(2)}</p>
+          <p className="text-muted-foreground text-lg">Disponibles: {product.stock} unidades</p>
+          {product.subcategory && <p className="text-muted-foreground text-sm">{product.subcategory}</p>}
           {isAdmin && (
-            <div className="flex gap-2 mt-2">
+            <div className="flex flex-wrap gap-2 mt-3">
               <Button variant="outline" size="sm" className="gap-1" onClick={() => {
                 setName(product.name);
                 setPrice(product.price.toString());
                 setStock(product.stock.toString());
                 setCategory(product.category);
+                setSubcategory(product.subcategory || subcategoryOptions[0] || "");
                 setImagePreview(null);
                 setEditOpen(true);
               }}>
@@ -133,16 +144,31 @@ const ProductCard = ({ product, isAdmin, onDelete, onUpdate }: ProductCardProps)
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {categories.map((c) => (
+                  {categoryOptions.map((c) => (
                     <SelectItem key={c} value={c}>{c}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
+            {showSubcategory && (
+              <div className="space-y-2">
+                <Label className="text-black">Subcategoría</Label>
+                <Select value={subcategory} onValueChange={setSubcategory}>
+                  <SelectTrigger className="bg-white text-black">
+                    <SelectValue placeholder="Selecciona subcategoría" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {subcategoryOptions.map((c) => (
+                      <SelectItem key={c} value={c}>{c}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <div className="space-y-2">
               <Label className="text-black">Imagen</Label>
               <div
-                className={`border-2 border-dashed rounded-lg p-4 text-center cursor-pointer transition-colors bg-white ${dragActive ? 'border-primary bg-primary/10' : 'border-border hover:border-primary/50'}`}
+                className={`border-2 border-dashed rounded-lg p-4 text-center cursor-pointer transition-colors bg-white ${dragActive ? "border-primary bg-primary/10" : "border-border hover:border-primary/50"}`}
                 onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
                 onDragLeave={() => setDragActive(false)}
                 onDrop={handleDrop}

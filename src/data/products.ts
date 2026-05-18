@@ -12,9 +12,10 @@ export interface Product {
   stock: number;
   image: string;
   category: string;
+  subcategory?: string;
 }
 
-export const categories = ["Plantas", "Árboles"];
+export const categories = ["Plantas", "Árboles", "Otro"];
 
 export const initialProducts: Product[] = [
   {

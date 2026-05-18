@@ -1,64 +1,129 @@
+import { useState } from "react";
+import HistorySection from "@/components/history/HistorySection.jsx";
+import { historySections } from "@/content/historyContent.js";
+import { useAdmin } from "@/contexts/AdminContext";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
-// Imagenes
-import panoramica from "../assets/history_pictures/panoramica.jpg";
-import pasillo from "../assets/history_pictures/pasillo.jpg";
-import actividades from "../assets/history_pictures/actividades.jpg";
-import arbol from "../assets/history_pictures/arbol.jpg";
-
-// Texto
-const history_text = [
-    `El Área Natural Protegida Eca do Queiros fue concebido como un refugio verde en medio de la ciudad, un lugar pensado no solo para descansar,
-    sino para descubrir, convivir y desconectarse del ritmo urbano.`,
-    
-    `Con el paso del tiempo, este espacio ha ido transformándose, integrando nuevas áreas y mejorando sus instalaciones, lo que lo convierte hoy
-    en un sitio lleno de vida, donde siempre hay algo nuevo por explorar.`,
-
-    `Actualmente, el parque no es solo un punto de encuentro, sino una experiencia completa: puedes disfrutar de actividades culturales,
-    hacer ejercicio al aire libre o simplemente relajarte rodeado de naturaleza. Además, es un excelente espacio para pasear con perros,
-    convivir en familia o pasar un momento tranquilo.`,
-
-    `Entre sus atractivos destacan su vivero, ideal para los amantes de las plantas, y su cafetería, perfecta para hacer una pausa y
-    disfrutar del entorno. Sin duda, es un lugar que invita a visitarlo y vivirlo.`
-];
-
-// Componente
-const Historia = () => {
-    return (
-        <div className="min-h-screen flex items-center justify-center bg-green-50 p-6">
-            <div className="bg-white rounded-lg shadow-lg p-8 max-w-5xl w-full">
-                <h1 className="text-[3.3rem] font-bold mb-8 text-center" style={{ fontFamily: "'Cormorant Garamond', serif", color: "#1b4332" }}>
-                    Nuestra Historia
-                </h1>
-                <br />
-                <div className="space-y-12">
-                    <section className="flex flex-col lg:flex-row items-center gap-6 text-left px-4 lg:px-0">
-                        <p className="text-[1.25rem] text-gray-700 leading-relaxed lg:w-7/12">
-                            {history_text[0]}
-                        </p>
-                        <img src={panoramica} alt="Panorámica" className="w-full lg:w-5/12 h-[220px] rounded-xl shadow-md object-cover" />
-                    </section>
-                    <section className="flex flex-col lg:flex-row items-center gap-6 text-left px-4 lg:px-0">
-                        <img src={pasillo} alt="Pasillo" className="w-full lg:w-5/12 h-[220px] rounded-xl shadow-md object-cover" />
-                        <p className="text-[1.25rem] text-gray-700 leading-relaxed lg:w-7/12">
-                            {history_text[1]}
-                        </p>
-                    </section>
-                    <section className="flex flex-col lg:flex-row items-center gap-6 text-left px-4 lg:px-0">
-                        <p className="text-[1.25rem] text-gray-700 leading-relaxed lg:w-7/12">
-                            {history_text[2]}
-                        </p>
-                        <img src={actividades} alt="Actividades" className="w-full lg:w-5/12 h-[220px] rounded-xl shadow-md object-cover" />
-                    </section>
-                    <section className="flex flex-col lg:flex-row items-center gap-6 text-left px-4 lg:px-0">
-                        <img src={arbol} alt="Árbol" className="w-full lg:w-5/12 h-[220px] rounded-xl shadow-md object-cover" />
-                        <p className="text-[1.25rem] text-gray-700 leading-relaxed lg:w-7/12">
-                            {history_text[3]}
-                        </p>
-                    </section>
-                </div>
-            </div>
-        </div>
-    )
+interface HistorySectionContent {
+  id: string;
+  titulo: string;
+  historia: string;
+  imagen: string;
+  imageAlt: string;
+  testimonio: string;
+  autor: string;
+  rol: string;
 }
+
+const Historia = () => {
+  const { isAdmin } = useAdmin();
+  const [sections, setSections] = useState<HistorySectionContent[]>(historySections);
+  const [editing, setEditing] = useState<HistorySectionContent | null>(null);
+
+  const saveSection = (section: HistorySectionContent) => {
+    setSections((prev) => prev.map((item) => (item.id === section.id ? section : item)));
+    setEditing(null);
+  };
+
+  return (
+    <main className="min-h-screen bg-[#f7fbf5]">
+      <section className="container mx-auto px-4 py-14 max-w-6xl">
+        <div className="mx-auto mb-14 max-w-3xl text-center">
+          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-[#2d6a4f]">
+            Historia/Testimonios
+          </p>
+          <h1 className="text-4xl md:text-6xl font-bold text-[#1b4332]">La historia que se cuida en comunidad</h1>
+          <p className="mt-5 text-lg leading-relaxed text-[#5a6f60]">
+            Una experiencia narrativa para reunir memoria, voces y momentos significativos del Parque Eca do Queiros.
+          </p>
+        </div>
+
+        <div className="space-y-20">
+          {sections.map((section, index) => (
+            <div key={section.id}>
+              <HistorySection section={section} index={index} />
+              {isAdmin && (
+                <div className="mt-5 flex justify-center">
+                  <Button variant="outline" onClick={() => setEditing(section)}>Editar sección</Button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {editing && (
+          <HistoryEditDialog
+            section={editing}
+            onClose={() => setEditing(null)}
+            onSave={saveSection}
+          />
+        )}
+      </section>
+    </main>
+  );
+};
+
+interface HistoryEditDialogProps {
+  section: HistorySectionContent;
+  onClose: () => void;
+  onSave: (section: HistorySectionContent) => void;
+}
+
+const HistoryEditDialog = ({ section, onClose, onSave }: HistoryEditDialogProps) => {
+  const [draft, setDraft] = useState(section);
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Editar historia/testimonio</DialogTitle>
+        </DialogHeader>
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSave(draft);
+          }}
+        >
+          <div className="space-y-2">
+            <Label>Título</Label>
+            <Input value={draft.titulo} onChange={(e) => setDraft({ ...draft, titulo: e.target.value })} />
+          </div>
+          <div className="space-y-2">
+            <Label>Historia</Label>
+            <Textarea value={draft.historia} onChange={(e) => setDraft({ ...draft, historia: e.target.value })} rows={5} />
+          </div>
+          <div className="space-y-2">
+            <Label>Imagen URL o ruta importada</Label>
+            <Input value={draft.imagen} onChange={(e) => setDraft({ ...draft, imagen: e.target.value })} />
+          </div>
+          <div className="space-y-2">
+            <Label>Alt de imagen</Label>
+            <Input value={draft.imageAlt} onChange={(e) => setDraft({ ...draft, imageAlt: e.target.value })} />
+          </div>
+          <div className="space-y-2">
+            <Label>Testimonio</Label>
+            <Textarea value={draft.testimonio} onChange={(e) => setDraft({ ...draft, testimonio: e.target.value })} rows={3} />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Autor</Label>
+              <Input value={draft.autor} onChange={(e) => setDraft({ ...draft, autor: e.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <Label>Rol</Label>
+              <Input value={draft.rol} onChange={(e) => setDraft({ ...draft, rol: e.target.value })} />
+            </div>
+          </div>
+          <Button type="submit" className="w-full bg-[#2d6a4f] hover:bg-[#24583f]">Guardar</Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
 
 export default Historia;

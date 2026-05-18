@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,14 +10,29 @@ import { categories, type Product } from "@/data/products";
 
 interface AddProductDialogProps {
   onAdd: (product: Product) => void;
+  categoryOptions?: string[];
+  subcategoryOptions?: string[];
+  title?: string;
+  triggerLabel?: string;
+  namePlaceholder?: string;
+  showSubcategory?: boolean;
 }
 
-const AddProductDialog = ({ onAdd }: AddProductDialogProps) => {
+const AddProductDialog = ({
+  onAdd,
+  categoryOptions = categories,
+  subcategoryOptions = [],
+  title = "Nuevo Producto",
+  triggerLabel = "Agregar Producto",
+  namePlaceholder = "Nombre del producto",
+  showSubcategory = false,
+}: AddProductDialogProps) => {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("");
-  const [category, setCategory] = useState(categories[0]);
+  const [category, setCategory] = useState(categoryOptions[0]);
+  const [subcategory, setSubcategory] = useState(subcategoryOptions[0] || "");
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragActive, setDragActive] = useState(false);
@@ -39,27 +54,34 @@ const AddProductDialog = ({ onAdd }: AddProductDialogProps) => {
     if (e.dataTransfer.files?.[0]) handleFile(e.dataTransfer.files[0]);
   };
 
+  const resetForm = () => {
+    setName("");
+    setPrice("");
+    setStock("");
+    setCategory(categoryOptions[0]);
+    setSubcategory(subcategoryOptions[0] || "");
+    setImagePreview(null);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !price || !stock) {
-      toast({ title: "Error", description: "Completa todos los campos.", variant: "destructive" });
+      toast({ title: "Error", description: "Completa nombre, precio y disponibilidad.", variant: "destructive" });
       return;
     }
-    const product: Product = {
+
+    onAdd({
       id: Date.now().toString(),
       name,
       price: parseFloat(price),
       stock: parseInt(stock),
       image: imagePreview || "/placeholder.svg",
       category,
-    };
-    onAdd(product);
+      subcategory: showSubcategory ? subcategory : undefined,
+    });
+
     setOpen(false);
-    setName("");
-    setPrice("");
-    setStock("");
-    setCategory(categories[0]);
-    setImagePreview(null);
+    resetForm();
     toast({ title: "Producto agregado", description: `${name} fue agregado al catálogo.` });
   };
 
@@ -68,17 +90,17 @@ const AddProductDialog = ({ onAdd }: AddProductDialogProps) => {
       <DialogTrigger asChild>
         <Button className="gap-2 bg-yellow-400 hover:bg-yellow-500 text-black">
           <Plus className="h-4 w-4" />
-          Agregar Producto
+          {triggerLabel}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display">Nuevo Producto</DialogTitle>
+          <DialogTitle className="font-display">{title}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
           <div className="space-y-2">
             <Label htmlFor="name" className="text-black">Nombre</Label>
-            <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Nombre de la planta" className="bg-white text-black placeholder:text-black/50" />
+            <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={namePlaceholder} className="bg-white text-black placeholder:text-black/50" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
@@ -97,16 +119,31 @@ const AddProductDialog = ({ onAdd }: AddProductDialogProps) => {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {categories.map((c) => (
+                {categoryOptions.map((c) => (
                   <SelectItem key={c} value={c}>{c}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
+          {showSubcategory && (
+            <div className="space-y-2">
+              <Label>Subcategoría</Label>
+              <Select value={subcategory} onValueChange={setSubcategory}>
+                <SelectTrigger className="bg-white text-black">
+                  <SelectValue placeholder="Selecciona subcategoría" />
+                </SelectTrigger>
+                <SelectContent>
+                  {subcategoryOptions.map((c) => (
+                    <SelectItem key={c} value={c}>{c}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
           <div className="space-y-2">
             <Label>Imagen</Label>
             <div
-              className={`border-2 border-dashed rounded-lg p-4 text-center cursor-pointer transition-colors bg-white ${dragActive ? 'border-primary bg-primary/10' : 'border-border hover:border-primary/50'}`}
+              className={`border-2 border-dashed rounded-lg p-4 text-center cursor-pointer transition-colors bg-white ${dragActive ? "border-primary bg-primary/10" : "border-border hover:border-primary/50"}`}
               onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
               onDragLeave={() => setDragActive(false)}
               onDrop={handleDrop}

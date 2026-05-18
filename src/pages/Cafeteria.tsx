@@ -1,63 +1,185 @@
 import { useState } from "react";
+import { Coffee, Plus, Search, Trash2 } from "lucide-react";
+import AddProductDialog from "@/components/AddProductDialog";
+import ProductCard from "@/components/ProductCard";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useAdmin } from "@/contexts/AdminContext";
+import type { Product } from "@/data/products";
 
-const menuItems = [
-  { name: "Café Americano", img: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400&h=400&fit=crop" },
-  { name: "Cappuccino", img: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=400&h=400&fit=crop" },
-  { name: "Jugo Natural", img: "https://images.unsplash.com/photo-1622597467836-f3285f2131b8?w=400&h=400&fit=crop" },
-  { name: "Galletas Artesanales", img: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=400&h=400&fit=crop" },
-  { name: "Sándwich Club", img: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400&h=400&fit=crop" },
-  { name: "Pizza Margherita", img: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400&h=400&fit=crop" },
-  { name: "Latte Art", img: "https://images.unsplash.com/photo-1534778101976-62847782c213?w=400&h=400&fit=crop" },
-  { name: "Brownie", img: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=400&h=400&fit=crop" },
-  { name: "Smoothie Verde", img: "https://images.unsplash.com/photo-1638176066666-ffb2f013c7dd?w=400&h=400&fit=crop" },
+const initialProducts: Product[] = [
+  {
+    id: "c1",
+    name: "Café americano",
+    price: 35,
+    stock: 20,
+    category: "Bebidas",
+    subcategory: "Café",
+    image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=500&h=500&fit=crop",
+  },
+  {
+    id: "c2",
+    name: "Jugo natural",
+    price: 45,
+    stock: 12,
+    category: "Bebidas",
+    subcategory: "Jugos",
+    image: "https://images.unsplash.com/photo-1622597467836-f3285f2131b8?w=500&h=500&fit=crop",
+  },
+  {
+    id: "c3",
+    name: "Galletas artesanales",
+    price: 30,
+    stock: 18,
+    category: "Comida",
+    subcategory: "Postres",
+    image: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=500&h=500&fit=crop",
+  },
+  {
+    id: "c4",
+    name: "Sándwich",
+    price: 70,
+    stock: 8,
+    category: "Comida",
+    subcategory: "Salado",
+    image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500&h=500&fit=crop",
+  },
 ];
 
 const Cafeteria = () => {
-  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const { isAdmin } = useAdmin();
+  const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [categories, setCategories] = useState(["Bebidas", "Comida"]);
+  const [subcategories, setSubcategories] = useState(["Café", "Jugos", "Postres", "Salado"]);
+  const [newCategory, setNewCategory] = useState("");
+  const [newSubcategory, setNewSubcategory] = useState("");
+  const [search, setSearch] = useState("");
+
+  const filtered = products.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()));
+  const handleAdd = (product: Product) => setProducts((prev) => [...prev, product]);
+  const handleDelete = (id: string) => setProducts((prev) => prev.filter((p) => p.id !== id));
+  const handleUpdate = (updated: Product) => setProducts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+
+  const addCategory = () => {
+    const value = newCategory.trim();
+    if (value && !categories.includes(value)) setCategories((prev) => [...prev, value]);
+    setNewCategory("");
+  };
+
+  const addSubcategory = () => {
+    const value = newSubcategory.trim();
+    if (value && !subcategories.includes(value)) setSubcategories((prev) => [...prev, value]);
+    setNewSubcategory("");
+  };
 
   return (
-    <div className="min-h-screen bg-[#faf8f4]">
-      <div className="container mx-auto px-4 py-12 max-w-3xl">
-        <h1
-          className="text-4xl md:text-5xl text-center mb-2 text-[#3d3d3d]"
-          style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 400 }}
-        >
-          Cafetería
-        </h1>
-        <p className="text-center text-[#8a8a7a] mb-10 text-sm tracking-widest uppercase">
-          Sabores del parque
-        </p>
-
-        <div className="grid grid-cols-3 gap-1 rounded-xl overflow-hidden">
-          {menuItems.map((item, i) => (
-            <div
-              key={item.name}
-              className="relative aspect-square cursor-pointer overflow-hidden"
-              onMouseEnter={() => setHoveredIdx(i)}
-              onMouseLeave={() => setHoveredIdx(null)}
-            >
-              <img
-                src={item.img}
-                alt={item.name}
-                className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                style={{ filter: "saturate(0.85) contrast(1.05)" }}
-                loading="lazy"
+    <main className="min-h-screen bg-[#faf8f4]">
+      <section className="container mx-auto px-4 py-12 max-w-6xl">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#2d6a4f]/10 px-3 py-1 text-sm font-semibold text-[#2d6a4f]">
+              <Coffee className="h-4 w-4" />
+              Sabores del parque
+            </p>
+            <h1 className="text-4xl md:text-5xl font-bold text-[#1b4332]">Cafetería</h1>
+            <p className="mt-3 max-w-xl text-[#6f6559]">
+              Bebidas y comida para disfrutar una pausa tranquila mientras visitas el parque.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3">
+            {isAdmin && (
+              <AddProductDialog
+                onAdd={handleAdd}
+                categoryOptions={categories}
+                subcategoryOptions={subcategories}
+                showSubcategory
+                title="Nuevo producto de cafetería"
+                triggerLabel="Agregar producto"
+                namePlaceholder="Nombre del alimento o bebida"
               />
-              <div
-                className={`absolute inset-0 bg-black/50 flex items-center justify-center transition-opacity duration-300 ${
-                  hoveredIdx === i ? "opacity-100" : "opacity-0"
-                }`}
-              >
-                <span className="text-white text-sm md:text-base font-medium text-center px-3">
-                  {item.name}
-                </span>
-              </div>
+            )}
+            <div className="relative w-full sm:w-72">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground" />
+              <Input placeholder="Buscar producto" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
             </div>
-          ))}
+          </div>
         </div>
-      </div>
-    </div>
+
+        {isAdmin && (
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <AdminListEditor
+              title="Categorías"
+              items={categories}
+              value={newCategory}
+              onChange={setNewCategory}
+              onAdd={addCategory}
+              onDelete={(item) => setCategories((prev) => prev.filter((value) => value !== item))}
+            />
+            <AdminListEditor
+              title="Subcategorías"
+              items={subcategories}
+              value={newSubcategory}
+              onChange={setNewSubcategory}
+              onAdd={addSubcategory}
+              onDelete={(item) => setSubcategories((prev) => prev.filter((value) => value !== item))}
+            />
+          </div>
+        )}
+
+        <div className="mt-10 space-y-10">
+          {categories.map((category) => {
+            const categoryProducts = filtered.filter((p) => p.category === category);
+            if (categoryProducts.length === 0 && search) return null;
+            return (
+              <section key={category}>
+                <h2 className="mb-4 text-3xl font-semibold text-[#1b4332]">{category}</h2>
+                {categoryProducts.length === 0 ? (
+                  <p className="text-[#6f6559]">No hay productos en esta categoría.</p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {categoryProducts.map((product) => (
+                      <ProductCard
+                        key={product.id}
+                        product={product}
+                        isAdmin={isAdmin}
+                        onDelete={handleDelete}
+                        onUpdate={handleUpdate}
+                        categoryOptions={categories}
+                        subcategoryOptions={subcategories}
+                        showSubcategory
+                      />
+                    ))}
+                  </div>
+                )}
+              </section>
+            );
+          })}
+        </div>
+      </section>
+    </main>
   );
 };
+
+const AdminListEditor = ({ title, items, value, onChange, onAdd, onDelete }) => (
+  <div className="rounded-lg border border-[#e2d8cc] bg-white p-4">
+    <h2 className="mb-3 font-semibold text-[#1b4332]">{title}</h2>
+    <div className="mb-3 flex gap-2">
+      <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder={`Nueva ${title.toLowerCase()}`} />
+      <Button type="button" size="icon" onClick={onAdd} aria-label={`Agregar ${title}`}>
+        <Plus className="h-4 w-4" />
+      </Button>
+    </div>
+    <div className="flex flex-wrap gap-2">
+      {items.map((item) => (
+        <span key={item} className="inline-flex items-center gap-2 rounded-full bg-[#f0f7f2] px-3 py-1 text-sm text-[#1b4332]">
+          {item}
+          <button type="button" onClick={() => onDelete(item)} aria-label={`Eliminar ${item}`}>
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        </span>
+      ))}
+    </div>
+  </div>
+);
 
 export default Cafeteria;

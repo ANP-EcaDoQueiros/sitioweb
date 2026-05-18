@@ -1,0 +1,36 @@
+Pendientes de contenido y decisiones
+
+1. Historia y testimonios
+- actualizaciones/historia.txt esta vacio actualmente.
+- actualizaciones/testimonios.txt esta vacio actualmente.
+- Cuando existan textos finales, se deben convertir en objetos dentro de src/content/historyContent.js sin modificar el texto original.
+
+2. Imagenes reales
+- Faltan imagenes definitivas para Anuncios/Novedades.
+- Faltan imagenes definitivas para Eventos/Actividades.
+- Faltan imagenes especificas para Ecobloque.
+- Faltan imagenes especificas para Lombricomposta.
+- Faltan imagenes especificas para Salon de usos multiples.
+- Faltan imagenes especificas para Mantenimiento.
+- Faltan imagenes definitivas para Cafeteria si no se usaran imagenes temporales.
+
+3. Datos operativos
+- Confirmar dias y horarios de Ecobloque.
+- Confirmar materiales aceptados en Ecobloque.
+- Confirmar descripcion final y posible precio/donacion de Lombricomposta.
+- Confirmar medidas, horarios y reglas de uso del Salon de usos multiples.
+- Confirmar si la donacion del Salon debe mostrarse con monto sugerido o solo como voluntaria.
+
+4. Administracion y persistencia
+- Las funciones admin implementadas con estado local se pierden al recargar la pagina.
+- Para guardar cambios de forma real se necesita backend/base de datos o integracion con un servicio externo.
+- Si se requiere persistencia, definir proveedor: Supabase, Firebase, API propia u otra opcion.
+
+5. Contacto
+- Confirmar formato final de WhatsApp para cada numero.
+- Confirmar si el correo debe abrir cliente de email con mailto.
+
+6. Contenido editorial
+- Confirmar titulos finales de secciones de historia.
+- Confirmar nombre, rol y texto final de cada testimonio.
+- Confirmar textos finales de introduccion y colaboracion en Mantenimiento.
