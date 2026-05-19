@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase, uploadImageIfNeeded } from "@/lib/supabase";
+import { getErrorMessage, supabase, uploadImageIfNeeded } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import ImageSourceField from "@/components/ImageSourceField";
 
@@ -80,7 +80,7 @@ const Historia = () => {
     } catch (error) {
       toast({
         title: "No se pudo guardar",
-        description: error instanceof Error ? error.message : "Revisa Supabase.",
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     }
@@ -173,7 +173,7 @@ const HistoryEditDialog = ({ section, onClose, onSave }: HistoryEditDialogProps)
               <Input value={draft.rol} onChange={(e) => setDraft({ ...draft, rol: e.target.value })} />
             </div>
           </div>
-          <Button type="submit" className="w-full bg-[#2d6a4f] hover:bg-[#24583f]">Guardar</Button>
+          <Button type="submit" className="w-full bg-blue-800 hover:bg-blue-900 text-white">Guardar</Button>
         </form>
       </DialogContent>
     </Dialog>

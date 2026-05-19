@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAdmin } from "@/contexts/AdminContext";
 import ImageSourceField from "@/components/ImageSourceField";
-import { supabase, uploadImageIfNeeded } from "@/lib/supabase";
+import { getErrorMessage, supabase, uploadImageIfNeeded } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 
 interface CareTask {
@@ -89,7 +89,7 @@ const Mantenimiento = () => {
     } catch (error) {
       toast({
         title: "No se pudo guardar",
-        description: error instanceof Error ? error.message : "Revisa Supabase.",
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     }
@@ -122,7 +122,7 @@ const Mantenimiento = () => {
     } catch (error) {
       toast({
         title: "No se pudo guardar",
-        description: error instanceof Error ? error.message : "Revisa Supabase.",
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     }
@@ -231,8 +231,11 @@ const IntroDialog = ({ intro, onClose, onSave }) => {
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader><DialogTitle>Editar introducción</DialogTitle></DialogHeader>
-        <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={7} />
-        <Button onClick={() => onSave(draft)} className="bg-[#2d6a4f] hover:bg-[#24583f]">Guardar</Button>
+        <div className="space-y-2">
+          <Label>Introducción</Label>
+          <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={7} />
+        </div>
+        <Button onClick={() => onSave(draft)} className="bg-blue-800 hover:bg-blue-900 text-white">Guardar</Button>
       </DialogContent>
     </Dialog>
   );
@@ -254,7 +257,7 @@ const TaskDialog = ({ task, onClose, onSave }) => {
             <Label>Descripción</Label>
             <Textarea value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} rows={4} />
           </div>
-          <Button onClick={() => onSave(draft)} className="w-full bg-[#2d6a4f] hover:bg-[#24583f]">Guardar</Button>
+          <Button onClick={() => onSave(draft)} className="w-full bg-blue-800 hover:bg-blue-900 text-white">Guardar</Button>
         </div>
       </DialogContent>
     </Dialog>

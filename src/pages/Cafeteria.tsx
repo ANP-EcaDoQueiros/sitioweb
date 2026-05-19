@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAdmin } from "@/contexts/AdminContext";
 import type { Product } from "@/data/products";
-import { supabase, uploadImageIfNeeded } from "@/lib/supabase";
+import { getErrorMessage, supabase, uploadImageIfNeeded } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 
 const initialProducts: Product[] = [
@@ -117,7 +117,7 @@ const Cafeteria = () => {
     } catch (error) {
       toast({
         title: "No se pudo guardar",
-        description: error instanceof Error ? error.message : "Revisa Supabase.",
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     }

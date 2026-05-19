@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { Pencil, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useAdmin } from "@/contexts/AdminContext";
 import { InfoBlock, ServiceShell } from "./Ecobloque";
 import ImageSourceField from "@/components/ImageSourceField";
-import { supabase, uploadImageIfNeeded } from "@/lib/supabase";
+import { getErrorMessage, supabase, uploadImageIfNeeded } from "@/lib/supabase";
 
 const SalonUsosMultiples = () => {
   const { isAdmin } = useAdmin();
@@ -66,7 +67,7 @@ const SalonUsosMultiples = () => {
     } catch (error) {
       toast({
         title: "No se pudo guardar",
-        description: error instanceof Error ? error.message : "Revisa Supabase.",
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     }
@@ -89,10 +90,19 @@ const SalonUsosMultiples = () => {
             <DialogHeader><DialogTitle>Editar Salón</DialogTitle></DialogHeader>
             <div className="space-y-4">
               <ImageSourceField id="salon-image" value={draft.image} onChange={(image) => setDraft({ ...draft, image })} />
-              <Textarea value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} rows={7} placeholder="Descripción" />
-              <Textarea value={draft.measures} onChange={(e) => setDraft({ ...draft, measures: e.target.value })} rows={3} placeholder="Medidas" />
-              <Textarea value={draft.hours} onChange={(e) => setDraft({ ...draft, hours: e.target.value })} rows={3} placeholder="Horarios" />
-              <Button onClick={saveContent} className="w-full bg-[#2d6a4f] hover:bg-[#24583f]">Guardar</Button>
+              <div className="space-y-2">
+                <Label>Descripción</Label>
+                <Textarea value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} rows={7} placeholder="Descripción" />
+              </div>
+              <div className="space-y-2">
+                <Label>Medidas</Label>
+                <Textarea value={draft.measures} onChange={(e) => setDraft({ ...draft, measures: e.target.value })} rows={3} placeholder="Medidas" />
+              </div>
+              <div className="space-y-2">
+                <Label>Horarios</Label>
+                <Textarea value={draft.hours} onChange={(e) => setDraft({ ...draft, hours: e.target.value })} rows={3} placeholder="Horarios" />
+              </div>
+              <Button onClick={saveContent} className="w-full bg-blue-800 hover:bg-blue-900 text-white">Guardar</Button>
             </div>
           </DialogContent>
         </Dialog>

@@ -29,3 +29,17 @@ export const uploadImageIfNeeded = async (value: string, folder: string) => {
   const { data } = supabase.storage.from("site-images").getPublicUrl(path);
   return data.publicUrl;
 };
+
+export const getErrorMessage = (error: unknown) => {
+  if (error instanceof Error) return error.message;
+
+  if (error && typeof error === "object") {
+    const candidate = error as { message?: unknown; details?: unknown; hint?: unknown; code?: unknown };
+    const parts = [candidate.message, candidate.details, candidate.hint, candidate.code]
+      .filter((part): part is string => typeof part === "string" && part.trim().length > 0);
+
+    if (parts.length) return parts.join(" ");
+  }
+
+  return "No se pudo completar la operación. Revisa Supabase.";
+};

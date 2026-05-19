@@ -28,13 +28,18 @@ const Navbar = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (await login(user, password)) {
+    const result = await login(user.trim(), password);
+    if (result.ok) {
       setLoginOpen(false);
       setUser("");
       setPassword("");
       toast({ title: "Sesión iniciada", description: "Bienvenido, administrador." });
     } else {
-      toast({ title: "Error", description: "Usuario o contraseña incorrectos.", variant: "destructive" });
+      toast({
+        title: "No se pudo iniciar sesión",
+        description: result.error || "Correo o contraseña incorrectos.",
+        variant: "destructive",
+      });
     }
   };
 

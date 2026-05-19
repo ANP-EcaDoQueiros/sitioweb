@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAdmin } from "@/contexts/AdminContext";
 import { InfoBlock, ServiceShell } from "./Ecobloque";
 import ImageSourceField from "@/components/ImageSourceField";
-import { supabase, uploadImageIfNeeded } from "@/lib/supabase";
+import { getErrorMessage, supabase, uploadImageIfNeeded } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 
 const Lombricomposta = () => {
@@ -65,7 +65,7 @@ const Lombricomposta = () => {
     } catch (error) {
       toast({
         title: "No se pudo guardar",
-        description: error instanceof Error ? error.message : "Revisa Supabase.",
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     }
@@ -96,7 +96,7 @@ const Lombricomposta = () => {
                 <Label>Precio</Label>
                 <Input value={draft.price} onChange={(e) => setDraft({ ...draft, price: e.target.value })} />
               </div>
-              <Button onClick={saveContent} className="w-full bg-[#2d6a4f] hover:bg-[#24583f]">Guardar</Button>
+              <Button onClick={saveContent} className="w-full bg-blue-800 hover:bg-blue-900 text-white">Guardar</Button>
             </div>
           </DialogContent>
         </Dialog>

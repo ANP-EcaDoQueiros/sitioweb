@@ -6,7 +6,7 @@ interface AdminContextType {
   isAdmin: boolean;
   session: Session | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   logout: () => Promise<void>;
 }
 
@@ -14,7 +14,7 @@ const AdminContext = createContext<AdminContextType>({
   isAdmin: false,
   session: null,
   loading: true,
-  login: async () => false,
+  login: async () => ({ ok: false }),
   logout: async () => {},
 });
 
@@ -44,13 +44,18 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const login = async (email: string, password: string) => {
-    if (!supabase) return false;
+    if (!supabase) {
+      return {
+        ok: false,
+        error: "Supabase no está configurado. Revisa VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY.",
+      };
+    }
 
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return false;
+    if (error) return { ok: false, error: error.message };
 
     setSession(data.session);
-    return Boolean(data.session);
+    return { ok: Boolean(data.session) };
   };
 
   const logout = async () => {

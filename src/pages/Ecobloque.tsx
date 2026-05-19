@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useAdmin } from "@/contexts/AdminContext";
 import ImageSourceField from "@/components/ImageSourceField";
-import { supabase, uploadImageIfNeeded } from "@/lib/supabase";
+import { getErrorMessage, supabase, uploadImageIfNeeded } from "@/lib/supabase";
 
 const fallbackContent = {
   description: "El servicio de Ecobloque recibe materiales limpios y separados para fomentar una cultura de aprovechamiento responsable.",
@@ -71,7 +71,7 @@ const Ecobloque = () => {
     } catch (error) {
       toast({
         title: "No se pudo guardar",
-        description: error instanceof Error ? error.message : "Revisa la configuración de Supabase.",
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     } finally {
@@ -108,7 +108,7 @@ const Ecobloque = () => {
                 <Label>Materiales aceptados</Label>
                 <Textarea value={draft.materials} onChange={(e) => setDraft({ ...draft, materials: e.target.value })} rows={4} />
               </div>
-              <Button onClick={handleSave} disabled={saving} className="w-full bg-[#2d6a4f] hover:bg-[#24583f]">
+              <Button onClick={handleSave} disabled={saving} className="w-full bg-blue-800 hover:bg-blue-900 text-white">
                 {saving ? "Guardando..." : "Guardar"}
               </Button>
             </div>

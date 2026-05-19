@@ -42,35 +42,35 @@ const services = [
 const Servicios = () => {
   return (
     <main className="min-h-screen bg-[#f0f7f2]">
-      <section className="container mx-auto px-4 py-12 max-w-6xl">
-        <div className="mb-10 max-w-2xl">
+      <section className="container mx-auto px-4 py-8 md:py-10 max-w-5xl">
+        <div className="mb-7 max-w-2xl">
           <h1 className="text-4xl md:text-5xl font-bold text-[#1b4332]">Servicios</h1>
           <p className="mt-3 text-[#5a6f60]">
             Servicios que dan vida al parque y ayudan a sostener su mantenimiento cotidiano.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {services.map((service) => (
             <Link
               key={service.title}
               to={service.to}
               className="group rounded-lg overflow-hidden bg-white shadow-sm hover:shadow-lg transition-all border border-[#d4e8d9] active:scale-[0.98]"
             >
-              <div className="aspect-[4/3] overflow-hidden">
+              <div className="aspect-[16/9] overflow-hidden">
                 <img src={service.img} alt={service.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
               </div>
-              <div className="p-5">
-                <div className="mb-3 flex items-center justify-between gap-3">
+              <div className="p-4">
+                <div className="mb-2.5 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#2d6a4f]/10">
-                      <service.icon className="h-5 w-5 text-[#2d6a4f]" />
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2d6a4f]/10">
+                      <service.icon className="h-4 w-4 text-[#2d6a4f]" />
                     </span>
-                    <h2 className="text-xl font-semibold text-[#1b4332]">{service.title}</h2>
+                    <h2 className="text-lg font-semibold text-[#1b4332]">{service.title}</h2>
                   </div>
-                  <ArrowRight className="h-5 w-5 text-[#2d6a4f] transition-transform group-hover:translate-x-1" />
+                  <ArrowRight className="h-4 w-4 text-[#2d6a4f] transition-transform group-hover:translate-x-1" />
                 </div>
-                <p className="text-sm leading-relaxed text-[#5a5a4f]">{service.description}</p>
+                <p className="text-sm leading-snug text-[#5a5a4f]">{service.description}</p>
               </div>
             </Link>
           ))}
