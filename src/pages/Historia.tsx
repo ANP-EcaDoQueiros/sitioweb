@@ -28,6 +28,22 @@ const Historia = () => {
   const [sections, setSections] = useState<HistorySectionContent[]>(historySections);
   const [editing, setEditing] = useState<HistorySectionContent | null>(null);
 
+  const mergeSections = (remoteSections: HistorySectionContent[]) => {
+    const remoteById = new Map(remoteSections.map((section) => [section.id, section]));
+
+    setSections(historySections.map((section) => {
+      const remote = remoteById.get(section.id);
+      if (!remote) return section;
+
+      return {
+        ...section,
+        ...remote,
+        imagen: remote.imagen || section.imagen,
+        imageAlt: remote.imageAlt || section.imageAlt,
+      };
+    }));
+  };
+
   useEffect(() => {
     const loadSections = async () => {
       if (!supabase) return;
@@ -38,7 +54,7 @@ const Historia = () => {
         .order("sort_order");
 
       if (!error && data?.length) {
-        setSections(data.map((item) => ({
+        mergeSections(data.map((item) => ({
           id: item.id,
           titulo: item.title,
           historia: item.story,

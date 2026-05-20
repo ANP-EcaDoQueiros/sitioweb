@@ -51,6 +51,31 @@ const Actividades = () => {
   const [activities, setActivities] = useState(initialActivities);
   const [editing, setEditing] = useState<Activity | null>(null);
 
+  const mergeActivities = (remoteActivities: Activity[]) => {
+    const remoteById = new Map(remoteActivities.map((activity) => [activity.id, activity]));
+    const fallbackIds = new Set(initialActivities.map((activity) => activity.id));
+
+    const mergedDefaults = initialActivities.map((activity) => {
+      const remote = remoteById.get(activity.id);
+      if (!remote) return activity;
+
+      return {
+        ...activity,
+        ...remote,
+        img: remote.img || activity.img,
+      };
+    });
+
+    const customActivities = remoteActivities
+      .filter((activity) => !fallbackIds.has(activity.id))
+      .map((activity) => ({
+        ...activity,
+        img: activity.img || "",
+      }));
+
+    setActivities([...customActivities, ...mergedDefaults]);
+  };
+
   useEffect(() => {
     const loadActivities = async () => {
       if (!supabase) return;
@@ -61,7 +86,7 @@ const Actividades = () => {
         .order("created_at", { ascending: false });
 
       if (!error && data?.length) {
-        setActivities(data.map((item) => ({
+        mergeActivities(data.map((item) => ({
           id: item.id,
           title: item.title,
           description: item.description,

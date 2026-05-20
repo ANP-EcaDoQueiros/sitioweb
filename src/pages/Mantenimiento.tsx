@@ -50,6 +50,31 @@ const Mantenimiento = () => {
   const [editingIntro, setEditingIntro] = useState(false);
   const [editingTask, setEditingTask] = useState<CareTask | null>(null);
 
+  const mergeTasks = (remoteTasks: CareTask[]) => {
+    const remoteById = new Map(remoteTasks.map((task) => [task.id, task]));
+    const fallbackIds = new Set(initialTasks.map((task) => task.id));
+
+    const mergedDefaults = initialTasks.map((task) => {
+      const remote = remoteById.get(task.id);
+      if (!remote) return task;
+
+      return {
+        ...task,
+        ...remote,
+        image: remote.image || task.image,
+      };
+    });
+
+    const customTasks = remoteTasks
+      .filter((task) => !fallbackIds.has(task.id))
+      .map((task) => ({
+        ...task,
+        image: task.image || "",
+      }));
+
+    setTasks([...mergedDefaults, ...customTasks]);
+  };
+
   useEffect(() => {
     const loadMaintenance = async () => {
       if (!supabase) return;
@@ -61,7 +86,7 @@ const Mantenimiento = () => {
 
       if (introData?.content) setIntro(introData.content);
       if (taskData?.length) {
-        setTasks(taskData.map((task) => ({
+        mergeTasks(taskData.map((task) => ({
           id: task.id,
           title: task.title,
           description: task.description,

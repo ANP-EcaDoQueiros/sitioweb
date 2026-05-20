@@ -69,6 +69,31 @@ const Anuncios = () => {
   const [editing, setEditing] = useState<Announcement | null>(null);
   const visibleAnnouncements = showAll ? announcements : announcements.slice(0, 5);
 
+  const mergeAnnouncements = (remoteAnnouncements: Announcement[]) => {
+    const remoteById = new Map(remoteAnnouncements.map((announcement) => [announcement.id, announcement]));
+    const fallbackIds = new Set(initialAnnouncements.map((announcement) => announcement.id));
+
+    const mergedDefaults = initialAnnouncements.map((announcement) => {
+      const remote = remoteById.get(announcement.id);
+      if (!remote) return announcement;
+
+      return {
+        ...announcement,
+        ...remote,
+        image: remote.image || announcement.image,
+      };
+    });
+
+    const customAnnouncements = remoteAnnouncements
+      .filter((announcement) => !fallbackIds.has(announcement.id))
+      .map((announcement) => ({
+        ...announcement,
+        image: announcement.image || "",
+      }));
+
+    setAnnouncements([...customAnnouncements, ...mergedDefaults]);
+  };
+
   useEffect(() => {
     const loadAnnouncements = async () => {
       if (!supabase) return;
@@ -79,7 +104,7 @@ const Anuncios = () => {
         .order("created_at", { ascending: false });
 
       if (!error && data?.length) {
-        setAnnouncements(data.map((item) => ({
+        mergeAnnouncements(data.map((item) => ({
           id: item.id,
           title: item.title,
           description: item.description,
