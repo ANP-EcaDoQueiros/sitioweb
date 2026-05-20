@@ -140,7 +140,7 @@ export const ServiceShell = ({ title, eyebrow, image, icon, adminAction, childre
           <div className="mt-6 space-y-5 text-lg leading-relaxed text-[#415047]">{children}</div>
           <div className="mt-8">{adminAction}</div>
         </div>
-        <img src={image} alt={title} className="h-[420px] w-full rounded-lg object-cover shadow-md" />
+        <img src={image} alt={title} className="h-[420px] w-full rounded-lg bg-[#f0f7f2] object-contain shadow-md" />
       </div>
     </section>
   </main>

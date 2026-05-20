@@ -148,6 +148,40 @@ values
   ('cafeteria', 'Salado', 4)
 on conflict (area, name) do nothing;
 
+insert into public.site_sections (key, content, image_url, extra)
+values
+  (
+    'service_card_ecobloque',
+    'Recepción de materiales limpios para apoyar prácticas de aprovechamiento responsable.',
+    'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?w=700&h=500&fit=crop',
+    '{"title":"Ecobloque"}'::jsonb
+  ),
+  (
+    'service_card_lombricomposta',
+    'Proceso vivo para transformar residuos orgánicos en nutrientes para el suelo.',
+    'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=700&h=500&fit=crop',
+    '{"title":"Lombricomposta"}'::jsonb
+  ),
+  (
+    'service_card_salon',
+    'Espacio comunitario para reuniones, talleres y encuentros vecinales.',
+    'https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=700&h=500&fit=crop',
+    '{"title":"Salón de usos múltiples"}'::jsonb
+  ),
+  (
+    'service_card_vivero',
+    'Plantas, árboles y otros productos para llevar un poco del parque a casa.',
+    'https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=700&h=500&fit=crop',
+    '{"title":"Vivero"}'::jsonb
+  ),
+  (
+    'service_card_cafeteria',
+    'Bebidas y comida para disfrutar una pausa tranquila dentro del parque.',
+    'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=700&h=500&fit=crop',
+    '{"title":"Cafetería"}'::jsonb
+  )
+on conflict (key) do nothing;
+
 alter table public.service_pages enable row level security;
 alter table public.announcements enable row level security;
 alter table public.activities enable row level security;

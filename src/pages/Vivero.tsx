@@ -17,6 +17,32 @@ const Vivero = () => {
 
   const filtered = products.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()));
 
+  const mergeProducts = (remoteProducts: Product[]) => {
+    const remoteById = new Map(remoteProducts.map((product) => [product.id, product]));
+    const fallbackIds = new Set(initialProducts.map((product) => product.id));
+    const hasStoredImage = (image?: string) => Boolean(image && image !== "/placeholder.svg");
+
+    const mergedDefaults = initialProducts.map((product) => {
+      const remote = remoteById.get(product.id);
+      if (!remote) return product;
+
+      return {
+        ...product,
+        ...remote,
+        image: hasStoredImage(remote.image) ? remote.image : product.image,
+      };
+    });
+
+    const customProducts = remoteProducts
+      .filter((product) => !fallbackIds.has(product.id))
+      .map((product) => ({
+        ...product,
+        image: product.image || "/placeholder.svg",
+      }));
+
+    setProducts([...mergedDefaults, ...customProducts]);
+  };
+
   useEffect(() => {
     const loadProducts = async () => {
       if (!supabase) return;
@@ -26,15 +52,17 @@ const Vivero = () => {
         supabase.from("products").select("id,name,price,stock,category,image_url").eq("area", "vivero").order("created_at"),
       ]);
 
-      if (categoryData?.length) setCategoryOptions(categoryData.map((item) => item.name));
+      if (categoryData?.length) {
+        setCategoryOptions(Array.from(new Set([...categories, ...categoryData.map((item) => item.name)])));
+      }
       if (productData?.length) {
-        setProducts(productData.map((item) => ({
+        mergeProducts(productData.map((item) => ({
           id: item.id,
           name: item.name,
           price: Number(item.price),
           stock: item.stock,
           category: item.category,
-          image: item.image_url || "/placeholder.svg",
+          image: item.image_url || "",
         })));
       }
     };

@@ -88,8 +88,8 @@ const Historia = () => {
 
   return (
     <main className="min-h-screen bg-[#f7fbf5]">
-      <section className="container mx-auto px-4 py-14 max-w-6xl">
-        <div className="mx-auto mb-14 max-w-3xl text-center">
+      <section className="container mx-auto px-4 py-10 max-w-5xl">
+        <div className="mx-auto mb-12 max-w-3xl text-center">
           <p className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-[#2d6a4f]">
             Historia/Testimonios
           </p>
@@ -99,7 +99,7 @@ const Historia = () => {
           </p>
         </div>
 
-        <div className="space-y-20">
+        <div className="space-y-14">
           {sections.map((section, index) => (
             <div key={section.id}>
               <HistorySection section={section} index={index} />

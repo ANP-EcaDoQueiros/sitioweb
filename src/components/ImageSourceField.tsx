@@ -16,15 +16,55 @@ const ImageSourceField = ({ id, label = "Imagen", value = "", onChange }: ImageS
   const [dragActive, setDragActive] = useState(false);
   const { toast } = useToast();
 
-  const handleFile = (file: File) => {
+  const resizeImage = (file: File) => {
+    return new Promise<string>((resolve, reject) => {
+      if (file.type === "image/gif") {
+        const reader = new FileReader();
+        reader.onload = (event) => resolve(event.target?.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      const image = new Image();
+      const objectUrl = URL.createObjectURL(file);
+
+      image.onload = () => {
+        const maxSize = 1800;
+        const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
+        const width = Math.round(image.width * scale);
+        const height = Math.round(image.height * scale);
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d");
+
+        canvas.width = width;
+        canvas.height = height;
+        context?.drawImage(image, 0, 0, width, height);
+        URL.revokeObjectURL(objectUrl);
+
+        resolve(canvas.toDataURL("image/jpeg", 0.88));
+      };
+
+      image.onerror = (error) => {
+        URL.revokeObjectURL(objectUrl);
+        reject(error);
+      };
+
+      image.src = objectUrl;
+    });
+  };
+
+  const handleFile = async (file: File) => {
     if (!file.type.startsWith("image/")) {
       toast({ title: "Error", description: "Solo se permiten archivos de imagen.", variant: "destructive" });
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (event) => onChange(event.target?.result as string);
-    reader.readAsDataURL(file);
+    try {
+      onChange(await resizeImage(file));
+    } catch {
+      toast({ title: "Error", description: "No se pudo procesar la imagen.", variant: "destructive" });
+    }
   };
 
   return (
@@ -55,7 +95,7 @@ const ImageSourceField = ({ id, label = "Imagen", value = "", onChange }: ImageS
       >
         {value ? (
           <div className="relative inline-block">
-            <img src={value} alt="Preview" className="h-32 w-32 object-cover rounded-md mx-auto" />
+            <img src={value} alt="Preview" className="h-32 w-32 object-contain rounded-md mx-auto bg-[#f0f7f2]" />
             <button
               type="button"
               className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1"

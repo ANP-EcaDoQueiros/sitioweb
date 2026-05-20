@@ -59,6 +59,33 @@ const Cafeteria = () => {
   const [search, setSearch] = useState("");
 
   const filtered = products.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()));
+
+  const mergeProducts = (remoteProducts: Product[]) => {
+    const remoteById = new Map(remoteProducts.map((product) => [product.id, product]));
+    const fallbackIds = new Set(initialProducts.map((product) => product.id));
+    const hasStoredImage = (image?: string) => Boolean(image && image !== "/placeholder.svg");
+
+    const mergedDefaults = initialProducts.map((product) => {
+      const remote = remoteById.get(product.id);
+      if (!remote) return product;
+
+      return {
+        ...product,
+        ...remote,
+        image: hasStoredImage(remote.image) ? remote.image : product.image,
+      };
+    });
+
+    const customProducts = remoteProducts
+      .filter((product) => !fallbackIds.has(product.id))
+      .map((product) => ({
+        ...product,
+        image: product.image || "/placeholder.svg",
+      }));
+
+    setProducts([...mergedDefaults, ...customProducts]);
+  };
+
   useEffect(() => {
     const loadProducts = async () => {
       if (!supabase) return;
@@ -69,17 +96,21 @@ const Cafeteria = () => {
         supabase.from("products").select("id,name,price,stock,category,subcategory,image_url").eq("area", "cafeteria").order("created_at"),
       ]);
 
-      if (categoryData?.length) setCategories(categoryData.map((item) => item.name));
-      if (subcategoryData?.length) setSubcategories(subcategoryData.map((item) => item.name));
+      if (categoryData?.length) {
+        setCategories(Array.from(new Set(["Bebidas", "Comida", ...categoryData.map((item) => item.name)])));
+      }
+      if (subcategoryData?.length) {
+        setSubcategories(Array.from(new Set(["CafÃ©", "Jugos", "Postres", "Salado", ...subcategoryData.map((item) => item.name)])));
+      }
       if (productData?.length) {
-        setProducts(productData.map((item) => ({
+        mergeProducts(productData.map((item) => ({
           id: item.id,
           name: item.name,
           price: Number(item.price),
           stock: item.stock,
           category: item.category,
           subcategory: item.subcategory,
-          image: item.image_url || "/placeholder.svg",
+          image: item.image_url || "",
         })));
       }
     };

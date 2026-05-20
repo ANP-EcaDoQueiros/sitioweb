@@ -62,6 +62,11 @@ const ProductCard = ({
           <img
             src={product.image}
             alt={product.name}
+            onError={(event) => {
+              if (!event.currentTarget.src.endsWith("/placeholder.svg")) {
+                event.currentTarget.src = "/placeholder.svg";
+              }
+            }}
             className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 ${outOfStock ? "opacity-50 grayscale" : ""}`}
           />
           {outOfStock && (
