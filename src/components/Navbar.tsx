@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { LogIn, LogOut, Menu, X } from "lucide-react";
+import { Eye, EyeOff, LogIn, LogOut, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -24,6 +24,7 @@ const Navbar = () => {
   const [loginOpen, setLoginOpen] = useState(false);
   const [user, setUser] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -33,6 +34,7 @@ const Navbar = () => {
       setLoginOpen(false);
       setUser("");
       setPassword("");
+      setShowPassword(false);
       toast({ title: "Sesión iniciada", description: "Bienvenido, administrador." });
     } else {
       toast({
@@ -120,7 +122,13 @@ const Navbar = () => {
 
       <div className="h-14" />
 
-      <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
+      <Dialog
+        open={loginOpen}
+        onOpenChange={(open) => {
+          setLoginOpen(open);
+          if (!open) setShowPassword(false);
+        }}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="font-display">Iniciar sesión</DialogTitle>
@@ -132,7 +140,25 @@ const Navbar = () => {
             </div>
             <div className="space-y-2">
               <Label htmlFor="nav-password" className="text-black">Contraseña</Label>
-              <Input id="nav-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña" className="bg-white text-black placeholder:text-black/50" />
+              <div className="relative">
+                <Input
+                  id="nav-password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Contraseña"
+                  className="bg-white pr-11 text-black placeholder:text-black/50"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-black/60 transition-colors hover:text-black"
+                  aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
             <Button type="submit" className="w-full bg-blue-800 hover:bg-blue-900 text-white">Entrar</Button>
           </form>
