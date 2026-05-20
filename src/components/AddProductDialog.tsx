@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { categories, type Product } from "@/data/products";
 import ImageSourceField from "@/components/ImageSourceField";
+import { Checkbox } from "@/components/ui/checkbox";
 
 interface AddProductDialogProps {
   onAdd: (product: Product) => void;
@@ -17,6 +18,7 @@ interface AddProductDialogProps {
   triggerLabel?: string;
   namePlaceholder?: string;
   showSubcategory?: boolean;
+  useAvailabilityToggle?: boolean;
 }
 
 const AddProductDialog = ({
@@ -27,11 +29,13 @@ const AddProductDialog = ({
   triggerLabel = "Agregar Producto",
   namePlaceholder = "Nombre del producto",
   showSubcategory = false,
+  useAvailabilityToggle = false,
 }: AddProductDialogProps) => {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
-  const [stock, setStock] = useState("");
+  const [stock, setStock] = useState(useAvailabilityToggle ? "1" : "");
+  const [available, setAvailable] = useState(true);
   const [category, setCategory] = useState(categoryOptions[0]);
   const [subcategory, setSubcategory] = useState(subcategoryOptions[0] || "");
   const [image, setImage] = useState("");
@@ -40,7 +44,8 @@ const AddProductDialog = ({
   const resetForm = () => {
     setName("");
     setPrice("");
-    setStock("");
+    setStock(useAvailabilityToggle ? "1" : "");
+    setAvailable(true);
     setCategory(categoryOptions[0]);
     setSubcategory(subcategoryOptions[0] || "");
     setImage("");
@@ -48,7 +53,7 @@ const AddProductDialog = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !price || !stock) {
+    if (!name || !price || (!useAvailabilityToggle && !stock)) {
       toast({ title: "Error", description: "Completa nombre, precio y disponibilidad.", variant: "destructive" });
       return;
     }
@@ -57,7 +62,7 @@ const AddProductDialog = ({
       id: Date.now().toString(),
       name,
       price: parseFloat(price),
-      stock: parseInt(stock),
+      stock: useAvailabilityToggle ? (available ? 1 : 0) : parseInt(stock),
       image: image || "/placeholder.svg",
       category,
       subcategory: showSubcategory ? subcategory : undefined,
@@ -85,15 +90,26 @@ const AddProductDialog = ({
             <Label htmlFor="name" className="text-black">Nombre</Label>
             <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={namePlaceholder} className="bg-white text-black placeholder:text-black/50" />
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className={useAvailabilityToggle ? "space-y-4" : "grid grid-cols-2 gap-4"}>
             <div className="space-y-2">
               <Label htmlFor="price" className="text-black">Precio ($)</Label>
               <Input id="price" type="number" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="0.00" className="bg-white text-black placeholder:text-black/50" />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="stock" className="text-black">Disponibles</Label>
-              <Input id="stock" type="number" min="0" value={stock} onChange={(e) => setStock(e.target.value)} placeholder="0" className="bg-white text-black placeholder:text-black/50" />
-            </div>
+            {useAvailabilityToggle ? (
+              <div className="flex items-center gap-3 rounded-md bg-white p-3">
+                <Checkbox
+                  id="availability"
+                  checked={available}
+                  onCheckedChange={(checked) => setAvailable(checked === true)}
+                />
+                <Label htmlFor="availability" className="text-black">Disponibilidad</Label>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <Label htmlFor="stock" className="text-black">Disponibles</Label>
+                <Input id="stock" type="number" min="0" value={stock} onChange={(e) => setStock(e.target.value)} placeholder="0" className="bg-white text-black placeholder:text-black/50" />
+              </div>
+            )}
           </div>
           <div className="space-y-2">
             <Label>Categoría</Label>

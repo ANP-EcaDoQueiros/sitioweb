@@ -14,7 +14,7 @@ const initialProducts: Product[] = [
     id: "c1",
     name: "Café americano",
     price: 35,
-    stock: 20,
+    stock: 1,
     category: "Bebidas",
     subcategory: "Café",
     image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=500&h=500&fit=crop",
@@ -23,7 +23,7 @@ const initialProducts: Product[] = [
     id: "c2",
     name: "Jugo natural",
     price: 45,
-    stock: 12,
+    stock: 1,
     category: "Bebidas",
     subcategory: "Jugos",
     image: "https://images.unsplash.com/photo-1622597467836-f3285f2131b8?w=500&h=500&fit=crop",
@@ -32,7 +32,7 @@ const initialProducts: Product[] = [
     id: "c3",
     name: "Galletas artesanales",
     price: 30,
-    stock: 18,
+    stock: 1,
     category: "Comida",
     subcategory: "Postres",
     image: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=500&h=500&fit=crop",
@@ -41,7 +41,7 @@ const initialProducts: Product[] = [
     id: "c4",
     name: "Sándwich",
     price: 70,
-    stock: 8,
+    stock: 1,
     category: "Comida",
     subcategory: "Salado",
     image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500&h=500&fit=crop",
@@ -219,6 +219,7 @@ const Cafeteria = () => {
                 title="Nuevo producto de cafetería"
                 triggerLabel="Agregar producto"
                 namePlaceholder="Nombre del alimento o bebida"
+                useAvailabilityToggle
               />
             )}
             <div className="relative w-full sm:w-72">
@@ -270,6 +271,7 @@ const Cafeteria = () => {
                         categoryOptions={categories}
                         subcategoryOptions={subcategories}
                         showSubcategory
+                        useAvailabilityToggle
                       />
                     ))}
                   </div>

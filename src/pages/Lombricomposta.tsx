@@ -10,15 +10,22 @@ import { InfoBlock, ServiceShell } from "./Ecobloque";
 import ImageSourceField from "@/components/ImageSourceField";
 import { getErrorMessage, supabase, uploadImageIfNeeded } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
+import { readContentCache, writeContentCache } from "@/lib/contentCache";
+
+const fallbackContent = {
+  description: "La lombricomposta convierte residuos orgÃ¡nicos en abono rico para la tierra. Es un proceso vivo que ayuda a regenerar suelos y a reducir desperdicios.",
+  price: "Precio o aportaciÃ³n pendiente de confirmar.",
+  image: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1200&h=700&fit=crop",
+};
 
 const Lombricomposta = () => {
   const { isAdmin } = useAdmin();
   const { toast } = useToast();
-  const [content, setContent] = useState({
+  const [content, setContent] = useState(() => readContentCache("service-page:lombricomposta", {
     description: "La lombricomposta convierte residuos orgánicos en abono rico para la tierra. Es un proceso vivo que ayuda a regenerar suelos y a reducir desperdicios.",
     price: "Precio o aportación pendiente de confirmar.",
-    image: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1200&h=700&fit=crop",
-  });
+    image: "",
+  }));
   const [draft, setDraft] = useState(content);
 
   useEffect(() => {
@@ -32,11 +39,14 @@ const Lombricomposta = () => {
         .maybeSingle();
 
       if (!error && data) {
-        setContent((prev) => ({
-          description: data.description || prev.description,
-          price: data.price || prev.price,
-          image: data.image_url || prev.image,
-        }));
+        const nextContent = {
+          description: data.description || fallbackContent.description,
+          price: data.price || fallbackContent.price,
+          image: data.image_url || fallbackContent.image,
+        };
+
+        setContent(nextContent);
+        writeContentCache("service-page:lombricomposta", nextContent);
       }
     };
 
@@ -61,6 +71,7 @@ const Lombricomposta = () => {
       }
 
       setContent(saved);
+      writeContentCache("service-page:lombricomposta", saved);
       toast({ title: "Lombricomposta actualizada", description: "El cambio quedó persistido." });
     } catch (error) {
       toast({

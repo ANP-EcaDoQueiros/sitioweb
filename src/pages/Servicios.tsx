@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAdmin } from "@/contexts/AdminContext";
 import ImageSourceField from "@/components/ImageSourceField";
 import { getErrorMessage, supabase, uploadImageIfNeeded } from "@/lib/supabase";
+import { readContentCache, writeContentCache } from "@/lib/contentCache";
 
 const serviceMeta = {
   ecobloque: { to: "/servicios/ecobloque", icon: Recycle },
@@ -57,7 +58,7 @@ type ServiceCardData = (typeof initialServices)[number];
 const Servicios = () => {
   const { isAdmin } = useAdmin();
   const { toast } = useToast();
-  const [services, setServices] = useState(initialServices);
+  const [services, setServices] = useState(() => readContentCache("service-cards", initialServices));
   const [editing, setEditing] = useState<ServiceCardData | null>(null);
 
   useEffect(() => {
@@ -71,18 +72,23 @@ const Servicios = () => {
 
       if (error || !data?.length) return;
 
-      setServices((prev) => prev.map((service) => {
-        const record = data.find((item) => item.key === `service_card_${service.id}`);
-        if (!record) return service;
+      setServices((prev) => {
+        const nextServices = prev.map((service) => {
+          const record = data.find((item) => item.key === `service_card_${service.id}`);
+          if (!record) return service;
 
-        const extra = record.extra as { title?: string } | null;
-        return {
-          ...service,
-          title: extra?.title || service.title,
-          description: record.content || service.description,
-          image: record.image_url || service.image,
-        };
-      }));
+          const extra = record.extra as { title?: string } | null;
+          return {
+            ...service,
+            title: extra?.title || service.title,
+            description: record.content || service.description,
+            image: record.image_url || service.image,
+          };
+        });
+
+        writeContentCache("service-cards", nextServices);
+        return nextServices;
+      });
     };
 
     void loadServices();
@@ -104,7 +110,11 @@ const Servicios = () => {
         if (error) throw error;
       }
 
-      setServices((prev) => prev.map((item) => (item.id === saved.id ? saved : item)));
+      setServices((prev) => {
+        const nextServices = prev.map((item) => (item.id === saved.id ? saved : item));
+        writeContentCache("service-cards", nextServices);
+        return nextServices;
+      });
       setEditing(null);
       toast({ title: "Servicio actualizado", description: "La tarjeta quedó guardada." });
     } catch (error) {

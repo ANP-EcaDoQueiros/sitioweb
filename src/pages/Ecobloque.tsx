@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAdmin } from "@/contexts/AdminContext";
 import ImageSourceField from "@/components/ImageSourceField";
 import { getErrorMessage, supabase, uploadImageIfNeeded } from "@/lib/supabase";
+import { readContentCache, writeContentCache } from "@/lib/contentCache";
 
 const fallbackContent = {
   description: "El servicio de Ecobloque recibe materiales limpios y separados para fomentar una cultura de aprovechamiento responsable.",
@@ -19,8 +20,8 @@ const fallbackContent = {
 const Ecobloque = () => {
   const { isAdmin } = useAdmin();
   const { toast } = useToast();
-  const [content, setContent] = useState(fallbackContent);
-  const [draft, setDraft] = useState(fallbackContent);
+  const [content, setContent] = useState(() => readContentCache("service-page:ecobloque", { ...fallbackContent, image: "" }));
+  const [draft, setDraft] = useState(content);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -33,14 +34,20 @@ const Ecobloque = () => {
         .eq("slug", "ecobloque")
         .maybeSingle();
 
-      if (error || !data) return;
+      if (error || !data) {
+        setContent(fallbackContent);
+        return;
+      }
 
-      setContent({
+      const nextContent = {
         description: data.description || fallbackContent.description,
         schedule: data.schedule || fallbackContent.schedule,
         materials: data.materials || fallbackContent.materials,
         image: data.image_url || fallbackContent.image,
-      });
+      };
+
+      setContent(nextContent);
+      writeContentCache("service-page:ecobloque", nextContent);
     };
 
     void loadContent();
@@ -67,6 +74,7 @@ const Ecobloque = () => {
       }
 
       setContent(nextContent);
+      writeContentCache("service-page:ecobloque", nextContent);
       toast({ title: "Ecobloque actualizado", description: "Los cambios quedaron guardados." });
     } catch (error) {
       toast({
@@ -84,7 +92,7 @@ const Ecobloque = () => {
       title="Ecobloque"
       eyebrow="Servicio ambiental"
       image={content.image}
-      icon={<Recycle className="h-6 w-6" />}
+        icon={<Recycle className="h-6 w-6" />}
       adminAction={isAdmin && (
         <Dialog>
           <DialogTrigger asChild>
@@ -140,7 +148,11 @@ export const ServiceShell = ({ title, eyebrow, image, icon, adminAction, childre
           <div className="mt-6 space-y-5 text-lg leading-relaxed text-[#415047]">{children}</div>
           <div className="mt-8">{adminAction}</div>
         </div>
-        <img src={image} alt={title} className="h-[420px] w-full rounded-lg bg-[#f0f7f2] object-contain shadow-md" />
+        {image ? (
+          <img src={image} alt={title} className="h-[420px] w-full rounded-lg bg-[#f0f7f2] object-contain shadow-md" />
+        ) : (
+          <div className="h-[420px] w-full rounded-lg bg-[#f0f7f2]" />
+        )}
       </div>
     </section>
   </main>

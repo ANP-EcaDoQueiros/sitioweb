@@ -9,16 +9,24 @@ import { useAdmin } from "@/contexts/AdminContext";
 import { InfoBlock, ServiceShell } from "./Ecobloque";
 import ImageSourceField from "@/components/ImageSourceField";
 import { getErrorMessage, supabase, uploadImageIfNeeded } from "@/lib/supabase";
+import { readContentCache, writeContentCache } from "@/lib/contentCache";
+
+const fallbackContent = {
+  description: "El salÃ³n de usos mÃºltiples es un espacio comunitario para reuniones, talleres y encuentros. Incluye baÃ±os y puede utilizarse con una donaciÃ³n voluntaria que apoya directamente el mantenimiento del parque.",
+  measures: "Pendiente de confirmar por administraciÃ³n.",
+  hours: "Pendiente de confirmar por administraciÃ³n.",
+  image: "https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=1200&h=700&fit=crop",
+};
 
 const SalonUsosMultiples = () => {
   const { isAdmin } = useAdmin();
   const { toast } = useToast();
-  const [content, setContent] = useState({
+  const [content, setContent] = useState(() => readContentCache("service-page:salon", {
     description: "El salón de usos múltiples es un espacio comunitario para reuniones, talleres y encuentros. Incluye baños y puede utilizarse con una donación voluntaria que apoya directamente el mantenimiento del parque.",
     measures: "Pendiente de confirmar por administración.",
     hours: "Pendiente de confirmar por administración.",
-    image: "https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=1200&h=700&fit=crop",
-  });
+    image: "",
+  }));
   const [draft, setDraft] = useState(content);
 
   useEffect(() => {
@@ -32,12 +40,15 @@ const SalonUsosMultiples = () => {
         .maybeSingle();
 
       if (!error && data) {
-        setContent((prev) => ({
-          description: data.description || prev.description,
-          measures: data.measures || prev.measures,
-          hours: data.hours || prev.hours,
-          image: data.image_url || prev.image,
-        }));
+        const nextContent = {
+          description: data.description || fallbackContent.description,
+          measures: data.measures || fallbackContent.measures,
+          hours: data.hours || fallbackContent.hours,
+          image: data.image_url || fallbackContent.image,
+        };
+
+        setContent(nextContent);
+        writeContentCache("service-page:salon", nextContent);
       }
     };
 
@@ -63,6 +74,7 @@ const SalonUsosMultiples = () => {
       }
 
       setContent(saved);
+      writeContentCache("service-page:salon", saved);
       toast({ title: "Salón actualizado", description: "El cambio quedó persistido." });
     } catch (error) {
       toast({
