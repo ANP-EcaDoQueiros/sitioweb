@@ -6,7 +6,17 @@ export const readContentCache = <T>(key: string, fallback: T): T => {
   try {
     const cached = window.localStorage.getItem(`${cachePrefix}${key}`);
     if (!cached) return fallback;
-    return { ...fallback, ...JSON.parse(cached) };
+    const parsed = JSON.parse(cached);
+
+    if (Array.isArray(fallback)) {
+      return (Array.isArray(parsed) ? parsed : fallback) as T;
+    }
+
+    if (fallback && typeof fallback === "object" && parsed && typeof parsed === "object") {
+      return { ...fallback, ...parsed };
+    }
+
+    return parsed;
   } catch {
     return fallback;
   }
