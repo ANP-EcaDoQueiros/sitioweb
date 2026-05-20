@@ -1,8 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 
-const fallbackSupabaseUrl = "https://bxtckwgjymkjrwumoqcr.supabase.co";
+const fallbackSupabaseUrl = "https://ejpemldbilulxrjvynll.supabase.co";
 const fallbackSupabaseAnonKey =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ4dGNrd2dqeW1ranJ3dW1vcWNyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxMjkxNTAsImV4cCI6MjA5NDcwNTE1MH0.l8BuAFAaar_1-9zWQRVMs7VjyojJwdD-oJOFktx-TJU";
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVqcGVtbGRiaWx1bHhyanZ5bmxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyNTU3OTcsImV4cCI6MjA5NDgzMTc5N30.ZJljv4W6PJq9xktBpYF-xoVTyMAtO1eFrRHZlKOiHYk";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || fallbackSupabaseUrl;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || fallbackSupabaseAnonKey;

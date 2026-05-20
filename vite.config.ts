@@ -6,7 +6,7 @@ import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
-  base: "/parque_eca_do_queiros/", // milandealba repository name, for GitHub Pages
+  base: "/sitioweb/", // GitHub Pages repository name
 
   server: {
     host: "::",
