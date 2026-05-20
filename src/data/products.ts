@@ -1,10 +1,3 @@
-import crownOfThorns from "@/assets/crown-of-thorns.jpg";
-import cactus from "@/assets/cactus.jpg";
-import succulent from "@/assets/succulent.jpg";
-import oliveTree from "@/assets/olive-tree.jpg";
-import lemonTree from "@/assets/lemon-tree.jpg";
-import orangeTree from "@/assets/orange-tree.jpg";
-
 export interface Product {
   id: string;
   name: string;
@@ -23,7 +16,7 @@ export const initialProducts: Product[] = [
     name: "Corona de Cristo",
     price: 150,
     stock: 12,
-    image: crownOfThorns,
+    image: "https://images.unsplash.com/photo-1597055181449-b9f5df7d2f6a?w=600&h=600&fit=crop",
     category: "Plantas",
   },
   {
@@ -31,7 +24,7 @@ export const initialProducts: Product[] = [
     name: "Cactus",
     price: 80,
     stock: 25,
-    image: cactus,
+    image: "https://images.unsplash.com/photo-1509423350716-97f2360afcb7?w=600&h=600&fit=crop",
     category: "Plantas",
   },
   {
@@ -39,7 +32,7 @@ export const initialProducts: Product[] = [
     name: "Suculenta",
     price: 60,
     stock: 30,
-    image: succulent,
+    image: "https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?w=600&h=600&fit=crop",
     category: "Plantas",
   },
   {
@@ -47,7 +40,7 @@ export const initialProducts: Product[] = [
     name: "Olivo",
     price: 350,
     stock: 8,
-    image: oliveTree,
+    image: "https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=600&h=600&fit=crop",
     category: "Árboles",
   },
   {
@@ -55,7 +48,7 @@ export const initialProducts: Product[] = [
     name: "Limonero",
     price: 280,
     stock: 15,
-    image: lemonTree,
+    image: "https://images.unsplash.com/photo-1590502593747-42a996133562?w=600&h=600&fit=crop",
     category: "Árboles",
   },
   {
@@ -63,7 +56,7 @@ export const initialProducts: Product[] = [
     name: "Naranjo",
     price: 300,
     stock: 10,
-    image: orangeTree,
+    image: "https://images.unsplash.com/photo-1579113800032-c38bd7635818?w=600&h=600&fit=crop",
     category: "Árboles",
   },
 ];

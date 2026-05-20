@@ -19,12 +19,16 @@ const HistorySection = ({ section, index }) => {
         </div>
       </div>
       <div className={`flex w-full items-center justify-center self-center ${imageOnLeft ? "md:order-1" : ""}`}>
-        <img
-          src={section.imagen}
-          alt={section.imageAlt}
-          className="h-[220px] w-full rounded-lg object-cover shadow-md md:h-[255px] md:max-h-[255px]"
-          loading="lazy"
-        />
+        {section.imagen ? (
+          <img
+            src={section.imagen}
+            alt={section.imageAlt}
+            className="h-[220px] w-full rounded-lg object-cover shadow-md md:h-[255px] md:max-h-[255px]"
+            loading="lazy"
+          />
+        ) : (
+          <div className="h-[220px] w-full rounded-lg bg-[#f7fbf5] md:h-[255px] md:max-h-[255px]" />
+        )}
       </div>
     </section>
   );

@@ -1,18 +1,12 @@
 Pendientes de contenido y decisiones
 
 1. Historia y testimonios
-- actualizaciones/historia.txt esta vacio actualmente.
-- actualizaciones/testimonios.txt esta vacio actualmente.
-- Cuando existan textos finales, se deben convertir en objetos dentro de src/content/historyContent.js sin modificar el texto original.
+- Cuando existan textos finales, cargarlos desde el panel admin en Historia/Testimonios.
+- Confirmar nombre, rol y texto final de cada testimonio.
 
 2. Imagenes reales
-- Faltan imagenes definitivas para Anuncios/Novedades.
-- Faltan imagenes definitivas para Eventos/Actividades.
-- Faltan imagenes especificas para Ecobloque.
-- Faltan imagenes especificas para Lombricomposta.
-- Faltan imagenes especificas para Salon de usos multiples.
-- Faltan imagenes especificas para Mantenimiento.
-- Faltan imagenes definitivas para Cafeteria si no se usaran imagenes temporales.
+- Cargar o reemplazar imagenes definitivas desde el panel admin.
+- Las imagenes del sitio deben vivir en Supabase Storage o como URL externa, no dentro de src/assets.
 
 3. Datos operativos
 - Confirmar dias y horarios de Ecobloque.
@@ -22,17 +16,10 @@ Pendientes de contenido y decisiones
 - Confirmar si la donacion del Salon debe mostrarse con monto sugerido o solo como voluntaria.
 
 4. Administracion y persistencia
-- Recomendacion: usar Supabase Free para persistencia real.
-- Motivo: incluye Postgres, Auth y Storage en un solo proveedor, suficiente para contenido editable, catalogos e imagenes del sitio.
-- Limites actuales revisados: 500 MB de base de datos por proyecto, 1 GB de almacenamiento de archivos, limite de archivo de 50 MB en proyectos Free y 10 GB de bandwidth mensual en organizaciones Free.
-- Importante: ningun proveedor externo puede garantizar legalmente que sus precios actuales seran iguales para siempre. Supabase tiene plan Free, pero si algun dia el sitio crece mucho o cambian las politicas, podria requerir migracion o pago.
-- Alternativa mas "permanente" en la redaccion oficial: Cloudflare D1 dice que Workers Free siempre incluira D1 para prototipar/experimentar, pero no resuelve tan directamente Auth + Storage de imagenes para este caso.
-- Firebase Spark no es la mejor opcion para este proyecto porque la parte de almacenamiento de archivos no queda tan simple en plan gratuito sin facturacion.
-- Las funciones admin actuales aun usan estado local y se pierden al recargar la pagina.
-- Para guardar cambios de forma real se debe crear un proyecto Supabase, configurar tablas, bucket de imagenes y variables de entorno.
-- Pendiente manual: crear cuenta/proyecto Supabase y entregar URL del proyecto + anon key para integrarlo en el codigo.
+- Supabase ya esta integrado para persistencia de contenido, catalogos e imagenes.
+- Si se crea otro proyecto Supabase desde cero, recuperar el schema SQL desde el historial de Git o generar uno nuevo a partir de las tablas actuales.
+- Mantener Row Level Security activo y permitir escritura solo a usuarios autenticados.
 
 5. Contenido editorial
 - Confirmar titulos finales de secciones de historia.
-- Confirmar nombre, rol y texto final de cada testimonio.
 - Confirmar textos finales de introduccion y colaboracion en Mantenimiento.
